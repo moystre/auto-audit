@@ -1,26 +1,56 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "./tokens.css";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+
+  /* ── Base palette → Tailwind colour utilities ── */
+  --color-background:          var(--background);
+  --color-foreground:          var(--foreground);
+  --color-surface:             var(--surface);
+  --color-muted:               var(--muted);
+  --color-edge:                var(--edge);
+  --color-accent:              var(--accent);
+  --color-accent-fg:           var(--accent-fg);
+
+  /* ── Severity ── */
+  --color-severity-high:       var(--severity-high);
+  --color-severity-high-bg:    var(--severity-high-bg);
+  --color-severity-high-edge:  var(--severity-high-edge);
+
+  --color-severity-medium:     var(--severity-medium);
+  --color-severity-medium-bg:  var(--severity-medium-bg);
+  --color-severity-medium-edge:var(--severity-medium-edge);
+
+  --color-severity-low:        var(--severity-low);
+  --color-severity-low-bg:     var(--severity-low-bg);
+  --color-severity-low-edge:   var(--severity-low-edge);
+
+  /* ── Confidence ── */
+  --color-confidence-high:     var(--confidence-high);
+  --color-confidence-high-bg:  var(--confidence-high-bg);
+
+  --color-confidence-medium:   var(--confidence-medium);
+  --color-confidence-medium-bg:var(--confidence-medium-bg);
+
+  --color-confidence-low:      var(--confidence-low);
+  --color-confidence-low-bg:   var(--confidence-low-bg);
+
+  /* ── Fonts ── */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* ── Radius → rounded-* utilities ── */
+  --radius:      var(--rad-md);
+  --radius-sm:   var(--rad-sm);
+  --radius-md:   var(--rad-md);
+  --radius-lg:   var(--rad-lg);
+  --radius-xl:   var(--rad-xl);
+  --radius-full: var(--rad-full);
+
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans, system-ui, sans-serif);
 }
