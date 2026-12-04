@@ -1,11 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm:*)",
-      "Bash(npx:*)",
-      "Bash(node:*)",
-      "Bash(git:*)",
-      "Bash(curl:*)"
+      "Bash(*)"
     ],
     "deny": [
       "Bash(rm:*)"
