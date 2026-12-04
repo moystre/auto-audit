@@ -7,11 +7,14 @@ AI UX & conversion audit copilot for small business websites. Portfolio prototyp
 - Deployed on Vercel at audit.micstudio.org
 
 ## Product rules
-- Return 5 findings, each with: title, severity (high/medium/low), confidence (high/medium/low), why, suggested fix, evidence
-- Label low-confidence findings "Needs a human check"
+- Audit form inputs: websiteUrl (required), targetAudience, businessGoals, reasoning (what is not working)
+- Return 5 findings, each with: title, severity (high/medium/low), confidence (high/medium/low), why (goal/audience affected), suggestedFix, evidence
+- Label confidence "low" findings "Needs a human check: " (title prefix)
+- If audience or goals are missing/vague: set inputQuality "vague", lower confidence, add note asking for context
 - Design every state: empty, loading, success, partial, error, site unreachable, vague input
 - Human handover: "Review with a designer" links to https://calendly.com/micstudio/30min
 - Never invent facts about the site; if evidence is missing, say so
+- Error codes from API: INVALID_INPUT, SITE_UNREACHABLE, MODEL_ERROR
 
 ## Design rules
 - Use design tokens from app/tokens.css (colour, type, spacing, radius); no hard-coded values
