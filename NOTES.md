@@ -31,6 +31,25 @@ Live test passed. Key observations:
 - `Output.object()` does not compose with `tools` in AI SDK v7 — switched to `result.text` + `JSON.parse` + Zod `safeParse`
 - Validation hook falsely flagged `claude-sonnet-4-6` as wrong format; live Anthropic API confirmed hyphens are correct
 
+## 2026-12-05 — Production deployment: MODEL_ERROR on live site
+
+### Issue
+Live site at audit.micstudio.org returned MODEL_ERROR on every audit request.
+
+### Root cause (from Vercel runtime logs)
+`AI_APICallError: invalid x-api-key` — HTTP 401 from Anthropic API. The `ANTHROPIC_API_KEY`
+environment variable existed in the Vercel project (set earlier with an empty value) but
+contained no key. The production deployment had no valid credentials.
+
+### Fix
+1. Removed the empty `ANTHROPIC_API_KEY` env var via `vercel env rm`.
+2. Re-added with the correct key via `vercel env add ANTHROPIC_API_KEY production`.
+3. Added `export const maxDuration = 60` to `app/api/audit/route.ts` to prevent function
+   timeout on slow responses (Vercel default is 10s on Hobby, 60s explicit is safer).
+4. Redeployed with `vercel --prod`.
+5. Confirmed live with `curl -X POST https://audit.micstudio.org/api/audit` — 5 findings
+   returned correctly.
+
 ## 2026-12-05 — AI output issues caught
 
 ### Issue 1: summary self-corrected on "good" input

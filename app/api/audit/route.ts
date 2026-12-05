@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { generateText, stepCountIs, tool } from 'ai';
+
+export const maxDuration = 60; // seconds
 import { anthropic } from '@ai-sdk/anthropic';
 import { z } from 'zod';
 
