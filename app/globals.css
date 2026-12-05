@@ -47,6 +47,54 @@
   --radius-xl:   var(--rad-xl);
   --radius-full: var(--rad-full);
 
+  /* ── Animation ── */
+  --animate-fade-in: fade-in var(--duration-fade) ease-in-out both;
+
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Shared input style (uses CSS tokens, not Tailwind utilities) ── */
+.input-base {
+  display: block;
+  width: 100%;
+  border-radius: var(--rad-md);
+  border: 1px solid var(--edge);
+  background-color: var(--surface);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--size-sm);
+  line-height: 1.5;
+  color: var(--foreground);
+  transition: border-color 150ms, outline 150ms;
+  appearance: none;
+}
+.input-base::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.input-base:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+/* ── Fade-in for <details> content when opened ── */
+details[open] > .detail-content {
+  animation: fade-in var(--duration-fade) ease-in-out;
+}
+
+/* ── Respect reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  details[open] > .detail-content {
+    animation: none;
+  }
+  .animate-spin {
+    animation-duration: 0.01ms !important;
+  }
 }
 
 body {
