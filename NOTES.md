@@ -30,3 +30,17 @@ Live test passed. Key observations:
 - Findings correctly identify: outcome-free hero copy, wrong CTA target, inaccessible portfolio, absent social proof, broken heading hierarchy
 - `Output.object()` does not compose with `tools` in AI SDK v7 — switched to `result.text` + `JSON.parse` + Zod `safeParse`
 - Validation hook falsely flagged `claude-sonnet-4-6` as wrong format; live Anthropic API confirmed hyphens are correct
+
+## 2026-12-05 — AI output issues caught
+
+### Issue 1: summary self-corrected on "good" input
+**Observed:** Summary ended with "Share your target audience and business goals to sharpen these findings — oh wait, context was provided and is good." The model was following the vague-input instruction but then caught itself mid-sentence when it saw good context was present.
+
+**Root cause:** The system prompt told the model to append that note when input is vague, but the model evaluated inputQuality mid-generation and second-guessed itself.
+
+**Fix:** Removed the instruction to append any audience/goals note to the summary. The UI already shows a contextual notice when inputQuality is "vague". Added explicit rule: "The summary describes the site and its main issues only. Never comment on the quality or completeness of the input provided."
+
+### Issue 2: jargon in findings copy (CTA, hero, social proof, H1, users)
+**Observed:** Findings used designer/marketer terms ("CTA", "hero section", "social proof", "H1", "anchor text", "users") that a small business owner would not understand.
+
+**Fix:** Added a plain-language glossary to the system prompt with explicit substitutions: button/CTA, top section/hero, contact form/lead capture, reviews or testimonials/social proof, page title/H1, links/anchor text, visitors/users. Added rule prohibiting em dashes and restricting example copy to claims the site already makes (no invented health, skincare, or outcome claims).
