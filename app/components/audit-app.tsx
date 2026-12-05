@@ -6,7 +6,7 @@ import { useState, useRef, type FormEvent, type ReactNode } from 'react';
 
 type Severity   = 'high' | 'medium' | 'low';
 type Confidence = 'high' | 'medium' | 'low';
-type ErrorCode  = 'INVALID_INPUT' | 'SITE_UNREACHABLE' | 'MODEL_ERROR';
+type ErrorCode  = 'INVALID_INPUT' | 'SITE_UNREACHABLE' | 'MODEL_ERROR' | 'RATE_LIMITED';
 
 type Finding = {
   title: string;
@@ -67,6 +67,7 @@ const ERROR_COPY: Record<ErrorCode, { title: string; body: string }> = {
   INVALID_INPUT:    { title: 'Check the URL',      body: 'Please enter a full website address, including https://' },
   SITE_UNREACHABLE: { title: 'Site not reachable', body: 'We could not load that website. Check the URL is correct and publicly accessible, then try again.' },
   MODEL_ERROR:      { title: 'Analysis failed',    body: 'Something went wrong. Please try again in a moment.' },
+  RATE_LIMITED:     { title: 'Too many audits',    body: 'You have run 5 audits in the past hour. Please wait a little while before trying again.' },
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────

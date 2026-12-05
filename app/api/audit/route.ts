@@ -3,6 +3,37 @@ import { generateText, stepCountIs, tool } from 'ai';
 import { anthropic } from '@ai-sdk/anthropic';
 import { z } from 'zod';
 
+// ─── Rate limiter ─────────────────────────────────────────────────────────────
+
+const RATE_LIMIT    = 5;
+const WINDOW_MS     = 60 * 60 * 1000; // 1 hour
+
+type RateEntry = { count: number; resetAt: number };
+const rateMap = new Map<string, RateEntry>();
+
+function checkRateLimit(ip: string): boolean {
+  const now   = Date.now();
+  const entry = rateMap.get(ip);
+
+  if (!entry || now > entry.resetAt) {
+    rateMap.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+    return false; // not limited
+  }
+
+  if (entry.count >= RATE_LIMIT) return true; // limited
+
+  entry.count++;
+  return false;
+}
+
+function getIp(request: Request): string {
+  return (
+    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
+    request.headers.get('x-real-ip') ??
+    'unknown'
+  );
+}
+
 // ─── Input schema ─────────────────────────────────────────────────────────────
 
 const inputSchema = z.object({
@@ -235,7 +266,15 @@ function buildUserPrompt(
 
 export async function POST(request: Request) {
 
-  // 1. Parse body
+  // 1. Rate limit
+  if (checkRateLimit(getIp(request))) {
+    return NextResponse.json(
+      { error: 'RATE_LIMITED', message: 'Too many requests. Please try again in an hour.' },
+      { status: 429 },
+    );
+  }
+
+  // 2. Parse body
   let body: unknown;
   try {
     body = await request.json();
