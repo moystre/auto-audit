@@ -174,7 +174,6 @@ export default function AuditApp() {
               id="websiteUrl"
               label="Current website"
               required
-              helper="Full URL including https://"
             >
               <input
                 id="websiteUrl"
@@ -191,7 +190,6 @@ export default function AuditApp() {
             <Field
               id="targetAudience"
               label="Target audience"
-              helper="Who are your main customers? e.g. local restaurants, yoga studios"
             >
               <input
                 id="targetAudience"
@@ -206,7 +204,6 @@ export default function AuditApp() {
             <Field
               id="businessGoals"
               label="Business goals"
-              helper="What do you want visitors to do? e.g. get more enquiries, book a class"
             >
               <input
                 id="businessGoals"
@@ -221,7 +218,6 @@ export default function AuditApp() {
             <Field
               id="reasoning"
               label="What is not working?"
-              helper="What prompted this audit? e.g. visitors leave without contacting me"
             >
               <textarea
                 id="reasoning"
