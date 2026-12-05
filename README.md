@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Audit Assistant
 
-## Getting Started
+AI-powered UX and conversion audit tool for small business websites. A portfolio prototype by [Michał Adam](https://micstudio.org) (MicStudio).
 
-First, run the development server:
+Live at **[audit.micstudio.org](https://audit.micstudio.org)**
+
+---
+
+## What it does
+
+Enter a website URL along with optional context (target audience, business goals, what is not working) and the tool fetches the page, analyses it with Claude, and returns five structured findings — each with a severity rating, a confidence level, a plain-English explanation, a suggested fix, and evidence from the actual page.
+
+## Stack
+
+- **Next.js 16** (App Router, TypeScript)
+- **Vercel AI SDK** + **Anthropic Claude** (`claude-sonnet-4-6`)
+- **Tailwind CSS v4** with CSS custom property tokens
+- **Geist** (body/headings) + **Azeret Mono** (labels) via `next/font/google`
+- Deployed on **Vercel** at audit.micstudio.org
+
+## Features
+
+- Fetches the target page server-side (1 MB cap, 8 s timeout, SSRF protection)
+- Returns exactly 5 findings: title, severity, confidence, confidence reason, why it matters, suggested fix, evidence
+- Flags low-confidence findings and vague input separately in the UI
+- In-memory rate limit: 5 audits per IP per hour
+- Plain language throughout — no jargon, written for business owners
+
+## Local development
+
+```bash
+npm install
+```
+
+Create `.env.local`:
+
+```
+ANTHROPIC_API_KEY=your_key_here
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/
+  api/audit/route.ts   # POST handler: rate limit, SSRF check, page fetch, AI call
+  components/
+    audit-app.tsx      # Client component: form, loading, results, error states
+  tokens.css           # Design tokens (colours, type, spacing, radius)
+  globals.css          # Tailwind setup, input styles, animations
+  layout.tsx           # Font loading, root layout
+  page.tsx             # Entry point
+NOTES.md               # Build log: AI-assisted steps, issues caught, fixes applied
+```
 
-## Learn More
+## Design
 
-To learn more about Next.js, take a look at the following resources:
+Calm, minimal, editorial. Beige background (`#F8F7F5`), near-black text (`#020212`), red accent (`#E30000`) only for errors and required markers. Square corners throughout. All values come from `tokens.css`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Human handover
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Results include a "Review with a designer" link to book a call at [calendly.com/micstudio/30min](https://calendly.com/micstudio/30min).
