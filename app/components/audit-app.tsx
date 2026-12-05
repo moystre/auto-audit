@@ -12,6 +12,7 @@ type Finding = {
   title: string;
   severity: Severity;
   confidence: Confidence;
+  confidenceReason: string;
   why: string;
   suggestedFix: string;
   evidence: string;
@@ -46,16 +47,15 @@ const STAGES = [
 ];
 
 const SEVERITY_STYLES: Record<Severity, { label: string; cls: string }> = {
-  high:   { label: 'High',   cls: 'bg-severity-high-bg text-severity-high border border-severity-high-edge' },
-  medium: { label: 'Medium', cls: 'bg-severity-medium-bg text-severity-medium border border-severity-medium-edge' },
-  low:    { label: 'Low',    cls: 'bg-severity-low-bg text-severity-low border border-severity-low-edge' },
+  high:   { label: 'High impact',   cls: 'bg-severity-high-bg text-severity-high border border-severity-high-edge' },
+  medium: { label: 'Medium impact', cls: 'bg-severity-medium-bg text-severity-medium border border-severity-medium-edge' },
+  low:    { label: 'Low impact',    cls: 'bg-severity-low-bg text-severity-low border border-severity-low-edge' },
 };
 
-// Low confidence reuses the low-confidence tokens and shows a distinct label.
 const CONFIDENCE_LABEL: Record<Confidence, string> = {
-  high:   'High confidence',
-  medium: 'Medium confidence',
-  low:    'Needs a human check',
+  high:   'AI is sure',
+  medium: 'AI is fairly sure',
+  low:    'AI is unsure - please check',
 };
 const CONFIDENCE_CLS: Record<Confidence, string> = {
   high:   'bg-confidence-high-bg text-confidence-high',
@@ -277,16 +277,6 @@ export default function AuditApp() {
               </div>
             )}
 
-            {/* Summary */}
-            <section>
-              <p className="mb-2 text-xs font-medium uppercase tracking-widest text-muted">
-                Summary
-              </p>
-              <p className="text-sm leading-relaxed text-foreground">
-                {ui.data.summary}
-              </p>
-            </section>
-
             {/* Findings */}
             <section>
               <p className="mb-3 text-xs font-medium uppercase tracking-widest text-muted">
@@ -384,9 +374,10 @@ function FindingCard({ finding, index }: { finding: Finding; index: number }) {
       </div>
 
       {/* Title */}
-      <h3 className="mb-3 text-sm font-semibold leading-snug text-foreground">
+      <h3 className="mb-1 text-sm font-semibold leading-snug text-foreground">
         {title}
       </h3>
+      <p className="mb-3 text-xs text-muted">{finding.confidenceReason}</p>
 
       {/* Suggested fix */}
       <div className="mb-4">

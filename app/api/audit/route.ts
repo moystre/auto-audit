@@ -15,12 +15,13 @@ const inputSchema = z.object({
 // ─── Output schema ────────────────────────────────────────────────────────────
 
 const findingSchema = z.object({
-  title:        z.string(),
-  severity:     z.enum(['high', 'medium', 'low']),
-  confidence:   z.enum(['high', 'medium', 'low']),
-  why:          z.string(), // which goal or audience segment this affects
-  suggestedFix: z.string(),
-  evidence:     z.string(), // specific element, quote, or observed absence
+  title:            z.string(),
+  severity:         z.enum(['high', 'medium', 'low']),
+  confidence:       z.enum(['high', 'medium', 'low']),
+  confidenceReason: z.string(), // one short sentence: why the model is or isn't sure
+  why:              z.string(), // which goal or audience segment this affects
+  suggestedFix:     z.string(),
+  evidence:         z.string(), // specific element, quote, or observed absence
 });
 
 const auditOutputSchema = z.object({
@@ -189,6 +190,11 @@ Other rules:
 - The "why" field must name which goal or audience segment this finding affects.
 - "evidence" must quote or reference a specific element (heading text, missing button, link label, etc.).
 - "suggestedFix" should be concrete and actionable, not generic.
+- "confidenceReason" must be one short sentence (under 12 words) explaining why you are or are not sure.
+  Write it in first person, plain language. Examples:
+  "I found this in the page text." / "I can see the button label but not how it looks."
+  / "I cannot see images or layout, only the text." / "The heading was missing from the page."
+  Never use jargon. Never use an em dash.
 
 After calling fetchPage, respond with ONLY valid JSON — no markdown fences, no explanation, nothing else.
 Use exactly this structure:
@@ -200,6 +206,7 @@ Use exactly this structure:
       "title": "string",
       "severity": "high" | "medium" | "low",
       "confidence": "high" | "medium" | "low",
+      "confidenceReason": "string",
       "why": "string",
       "suggestedFix": "string",
       "evidence": "string"
