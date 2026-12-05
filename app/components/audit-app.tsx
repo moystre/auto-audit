@@ -141,7 +141,7 @@ export default function AuditApp() {
             MicStudio
           </p>
           <h1 className="mb-3 text-3xl font-medium tracking-tight text-foreground">
-            Website Audit
+            Auto-Audit
           </h1>
           <p className="text-sm leading-relaxed text-muted">
             An AI-powered first pass at your site&rsquo;s UX and conversion

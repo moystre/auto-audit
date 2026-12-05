@@ -1,32 +1,77 @@
-# Audit Assistant
+# Auto-Audit
 
-AI-powered UX and conversion audit tool for small business websites. A portfolio prototype by [Michał Adam](https://micstudio.org) (MicStudio).
+An AI-powered UX and conversion audit tool for small business websites, built as a portfolio prototype by [Michał Adam](https://micstudio.org) (MicStudio).
 
-Live at **[audit.micstudio.org](https://audit.micstudio.org)**
+**Live: [audit.micstudio.org](https://audit.micstudio.org)**
 
 ---
 
-## What it does
+## The problem
 
-Enter a website URL along with optional context (target audience, business goals, what is not working) and the tool fetches the page, analyses it with Claude, and returns five structured findings — each with a severity rating, a confidence level, a plain-English explanation, a suggested fix, and evidence from the actual page.
+Small business owners cannot afford a full UX audit, but most of their websites have fixable issues that cost them enquiries. Auto-Audit gives them a structured, plain-English first pass in under 30 seconds, then hands off to a designer for the work that requires human judgement.
+
+---
+
+## How it works
+
+1. The user enters their URL plus optional context: target audience, business goals, what is not working.
+2. The API route uses a `fetchPage` tool (via Vercel AI SDK) to fetch the page server-side, extract text, headings, links, and meta, then pass it to Claude.
+3. Claude returns exactly five findings. Each includes:
+   - **Impact** (high / medium / low) and **How sure the AI is** (AI is sure / fairly sure / unsure, please check)
+   - A one-line confidence reason ("I found this in the page text" or "I cannot see images, only text")
+   - A plain-English suggested fix and a quoted piece of evidence from the page
+4. A "Review with a designer" button links to a Calendly booking for a full review.
+
+---
+
+## My AI workflow
+
+The build was done entirely in **Claude Code** with a structured collaboration setup:
+
+- **`CLAUDE.md`** at the project root sets the product rules, design constraints, and coding conventions. Claude reads this on every session.
+- **`.claude/settings.json`** pre-approves shell commands so the session does not stall on permission prompts.
+- **Plan-first prompting**: for each major feature I asked Claude to plan first and waited for my approval before it wrote any code. This kept changes reviewable and avoidable.
+- **`NOTES.md`** is a build log I asked Claude to maintain: every AI-assisted step, what was checked, issues caught, and how they were fixed.
+
+---
+
+## AI output issues I caught
+
+Working with Claude on the prompt and reviewing real outputs surfaced several problems I had to fix.
+
+**1. Self-correcting summary**
+Claude appended "Share your target audience and business goals to sharpen these findings -- oh wait, context was provided and is good." to the summary. It was following a vague-input instruction but then second-guessed itself mid-sentence when it saw good context.
+
+Fix: removed the instruction to include that note in the summary entirely. The UI shows it separately based on the `inputQuality` field returned by the model.
+
+**2. Jargon (CTA, hero, social proof, H1)**
+Findings used designer terms a small business owner would not understand.
+
+Fix: added an explicit substitution list to the system prompt: button for CTA, top section for hero, reviews or testimonials for social proof, page title for H1. Tested against real output to confirm compliance.
+
+**3. Unverifiable product claims in suggested fixes**
+Example copy in findings occasionally introduced health or outcome claims ("this moisturiser improves skin tone") that the site did not make.
+
+Fix: added a rule to the system prompt restricting example copy to claims the site itself already makes.
+
+**4. Unclear confidence labels**
+"High confidence" and "Medium confidence" did not tell a non-technical user anything useful.
+
+Fix: renamed to "AI is sure", "AI is fairly sure", "AI is unsure, please check". Added a `confidenceReason` field: a first-person sentence the model writes for each finding explaining why it is or is not confident ("I can see the button label but not how it looks on the page").
+
+---
 
 ## Stack
 
-- **Next.js 16** (App Router, TypeScript)
-- **Vercel AI SDK** + **Anthropic Claude** (`claude-sonnet-4-6`)
-- **Tailwind CSS v4** with CSS custom property tokens
-- **Geist** (body/headings) + **Azeret Mono** (labels) via `next/font/google`
-- Deployed on **Vercel** at audit.micstudio.org
+- Next.js 16 (App Router, TypeScript)
+- Vercel AI SDK + Anthropic Claude (`claude-sonnet-4-6`)
+- Tailwind CSS v4 with CSS custom property tokens
+- Geist (body/headings) + Azeret Mono (labels) via `next/font/google`
+- Deployed on Vercel, custom domain via Google Cloud DNS
 
-## Features
+---
 
-- Fetches the target page server-side (1 MB cap, 8 s timeout, SSRF protection)
-- Returns exactly 5 findings: title, severity, confidence, confidence reason, why it matters, suggested fix, evidence
-- Flags low-confidence findings and vague input separately in the UI
-- In-memory rate limit: 5 audits per IP per hour
-- Plain language throughout — no jargon, written for business owners
-
-## Local development
+## Run locally
 
 ```bash
 npm install
@@ -43,25 +88,3 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
-
-## Project structure
-
-```
-app/
-  api/audit/route.ts   # POST handler: rate limit, SSRF check, page fetch, AI call
-  components/
-    audit-app.tsx      # Client component: form, loading, results, error states
-  tokens.css           # Design tokens (colours, type, spacing, radius)
-  globals.css          # Tailwind setup, input styles, animations
-  layout.tsx           # Font loading, root layout
-  page.tsx             # Entry point
-NOTES.md               # Build log: AI-assisted steps, issues caught, fixes applied
-```
-
-## Design
-
-Calm, minimal, editorial. Beige background (`#F8F7F5`), near-black text (`#020212`), red accent (`#E30000`) only for errors and required markers. Square corners throughout. All values come from `tokens.css`.
-
-## Human handover
-
-Results include a "Review with a designer" link to book a call at [calendly.com/micstudio/30min](https://calendly.com/micstudio/30min).
