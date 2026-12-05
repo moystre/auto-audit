@@ -7,12 +7,13 @@
 
   /* ── Base palette ── */
   --background:  #F8F7F5; /* warm off-white page bg   */
-  --foreground:  #1C1917; /* warm ink — primary text   */
-  --surface:     #FFFFFF; /* card / panel white        */
-  --muted:       #78716C; /* captions, secondary text  */
-  --edge:        #E7E5DF; /* borders, dividers         */
-  --accent:      #1D3557; /* editorial navy — CTA, hl  */
-  --accent-fg:   #FFFFFF; /* text on accent bg         */
+  --foreground:  #020212; /* near-black — primary text */
+  --surface:     #F8F7F5; /* same as bg — no card lift */
+  --muted:       #696969; /* secondary text            */
+  --edge:        rgba(105,105,105,0.33); /* dividers, borders */
+  --edge-strong: #020212; /* input focus, button border */
+  --accent:      #E30000; /* errors + required marker only */
+  --accent-fg:   #F8F7F5; /* beige — text on filled buttons */
 
   /* ── Severity (soft muted tints) ── */
   --severity-high:         #991B1B;
@@ -30,12 +31,15 @@
   /* ── Confidence ── */
   --confidence-high:       #065F46;
   --confidence-high-bg:    #ECFDF5;
+  --confidence-high-edge:  #A7F3D0;
 
   --confidence-medium:     #374151;
   --confidence-medium-bg:  #F3F4F6;
+  --confidence-medium-edge:#D1D5DB;
 
   --confidence-low:        #4338CA;
   --confidence-low-bg:     #EEF2FF;
+  --confidence-low-edge:   #C7D2FE;
 
   /* ── Type scale ── */
   --size-xs:    0.75rem;   /* 12px */
@@ -58,12 +62,12 @@
   --space-16:   4rem;      /* 64px */
   --space-24:   6rem;      /* 96px */
 
-  /* ── Radius ── */
-  --rad-sm:     0.25rem;   /*  4px */
-  --rad-md:     0.5rem;    /*  8px */
-  --rad-lg:     0.75rem;   /* 12px */
-  --rad-xl:     1rem;      /* 16px */
-  --rad-full:   9999px;
+  /* ── Radius — all square ── */
+  --rad-sm:     0;
+  --rad-md:     0;
+  --rad-lg:     0;
+  --rad-xl:     0;
+  --rad-full:   0;
 
   /* ── Animation ── */
   --duration-fade: 300ms;

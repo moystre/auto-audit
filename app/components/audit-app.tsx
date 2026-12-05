@@ -47,9 +47,9 @@ const STAGES = [
 ];
 
 const SEVERITY_STYLES: Record<Severity, { label: string; cls: string }> = {
-  high:   { label: 'High impact',   cls: 'bg-severity-high-bg text-severity-high border border-severity-high-edge' },
-  medium: { label: 'Medium impact', cls: 'bg-severity-medium-bg text-severity-medium border border-severity-medium-edge' },
-  low:    { label: 'Low impact',    cls: 'bg-severity-low-bg text-severity-low border border-severity-low-edge' },
+  high:   { label: 'High impact',   cls: 'bg-severity-high-bg text-severity-high border border-severity-high-edge font-mono text-xs uppercase tracking-[0.02em]' },
+  medium: { label: 'Medium impact', cls: 'bg-severity-medium-bg text-severity-medium border border-severity-medium-edge font-mono text-xs uppercase tracking-[0.02em]' },
+  low:    { label: 'Low impact',    cls: 'bg-severity-low-bg text-severity-low border border-severity-low-edge font-mono text-xs uppercase tracking-[0.02em]' },
 };
 
 const CONFIDENCE_LABEL: Record<Confidence, string> = {
@@ -58,9 +58,9 @@ const CONFIDENCE_LABEL: Record<Confidence, string> = {
   low:    'AI is unsure - please check',
 };
 const CONFIDENCE_CLS: Record<Confidence, string> = {
-  high:   'bg-confidence-high-bg text-confidence-high',
-  medium: 'bg-confidence-medium-bg text-confidence-medium',
-  low:    'bg-confidence-low-bg text-confidence-low',
+  high:   'bg-confidence-high-bg text-confidence-high border border-confidence-high-edge font-mono text-xs uppercase tracking-[0.02em]',
+  medium: 'bg-confidence-medium-bg text-confidence-medium border border-confidence-medium-edge font-mono text-xs uppercase tracking-[0.02em]',
+  low:    'bg-confidence-low-bg text-confidence-low border border-confidence-low-edge font-mono text-xs uppercase tracking-[0.02em]',
 };
 
 const ERROR_COPY: Record<ErrorCode, { title: string; body: string }> = {
@@ -136,10 +136,10 @@ export default function AuditApp() {
 
         {/* ── Intro ── */}
         <header className="mb-10">
-          <p className="mb-3 text-xs font-medium uppercase tracking-widest text-muted">
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.02em] text-muted">
             MicStudio
           </p>
-          <h1 className="mb-3 text-3xl font-semibold tracking-tight text-foreground">
+          <h1 className="mb-3 text-3xl font-medium tracking-tight text-foreground">
             Website Audit
           </h1>
           <p className="text-sm leading-relaxed text-muted">
@@ -152,9 +152,9 @@ export default function AuditApp() {
         {ui.phase === 'error' && (
           <div
             role="alert"
-            className="mb-6 animate-fade-in rounded-lg border border-severity-high-edge bg-severity-high-bg px-4 py-3"
+            className="mb-6 animate-fade-in border border-accent bg-severity-high-bg px-4 py-3"
           >
-            <p className="text-sm font-medium text-severity-high">
+            <p className="font-mono text-xs uppercase tracking-[0.02em] text-accent">
               {ERROR_COPY[ui.code].title}
             </p>
             <p className="mt-1 text-sm text-foreground">
@@ -231,7 +231,7 @@ export default function AuditApp() {
 
             <button
               type="submit"
-              className="w-full rounded-md bg-accent py-3 text-sm font-medium text-accent-fg transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="w-full border border-foreground bg-transparent px-5 py-2 font-mono text-xs uppercase tracking-[0.02em] text-foreground transition-colors hover:bg-foreground hover:text-accent-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               Get my audit
             </button>
@@ -246,9 +246,9 @@ export default function AuditApp() {
           >
             <div
               aria-hidden="true"
-              className="h-5 w-5 animate-spin rounded-full border-2 border-edge border-t-accent"
+              className="h-5 w-5 animate-spin rounded-full border-2 border-edge border-t-foreground"
             />
-            <p className="text-sm text-muted">{ui.stage}</p>
+            <p className="font-mono text-xs uppercase tracking-[0.02em] text-muted">{ui.stage}</p>
           </div>
         )}
 
@@ -258,7 +258,7 @@ export default function AuditApp() {
 
             {/* Vague input notice */}
             {ui.data.inputQuality === 'vague' && (
-              <div className="rounded-lg border border-edge bg-surface px-4 py-4">
+              <div className="border border-edge px-4 py-4">
                 <p className="text-sm text-foreground">
                   These findings are based on limited context. Adding your target
                   audience and business goals will make them sharper.
@@ -266,7 +266,7 @@ export default function AuditApp() {
                 <button
                   type="button"
                   onClick={() => setUi({ phase: 'idle' })}
-                  className="mt-2 rounded-sm text-sm font-medium text-accent underline underline-offset-2 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+                  className="mt-2 text-sm text-foreground underline underline-offset-2 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
                 >
                   Edit and re-run
                 </button>
@@ -275,10 +275,10 @@ export default function AuditApp() {
 
             {/* Findings */}
             <section>
-              <p className="mb-3 text-xs font-medium uppercase tracking-widest text-muted">
+              <p className="mb-3 font-mono text-xs uppercase tracking-[0.02em] text-muted">
                 Findings
               </p>
-              <ul className="space-y-3" role="list">
+              <ul className="divide-y divide-edge" role="list">
                 {ui.data.findings.map((finding, i) => (
                   <li key={i}>
                     <FindingCard finding={finding} index={i + 1} />
@@ -296,7 +296,7 @@ export default function AuditApp() {
                 href="https://calendly.com/micstudio/30min"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md bg-accent px-6 py-3 text-sm font-medium text-accent-fg transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex items-center gap-2 border border-foreground bg-transparent px-5 py-2 font-mono text-xs uppercase tracking-[0.02em] text-foreground transition-colors hover:bg-foreground hover:text-accent-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
                 Review with a designer
               </a>
@@ -327,11 +327,11 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-foreground">
+      <label htmlFor={id} className="mb-1 block font-mono text-xs uppercase tracking-[0.02em] text-foreground">
         {label}
         {required && (
           <>
-            <span className="ml-1 text-severity-high" aria-hidden="true">*</span>
+            <span className="ml-1 text-accent" aria-hidden="true">*</span>
             <span className="sr-only"> (required)</span>
           </>
         )}
@@ -356,15 +356,15 @@ function FindingCard({ finding, index }: { finding: Finding; index: number }) {
 
   return (
     <article
-      className="rounded-lg border border-edge bg-surface px-5 py-4"
+      className="py-6"
       aria-label={`Finding ${index}: ${title}`}
     >
       {/* Badges */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${sev.cls}`}>
+        <span className={`inline-flex items-center px-2 py-0.5 ${sev.cls}`}>
           {sev.label}
         </span>
-        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${conf.cls}`}>
+        <span className={`inline-flex items-center px-2 py-0.5 ${conf.cls}`}>
           {conf.label}
         </span>
       </div>
@@ -377,7 +377,7 @@ function FindingCard({ finding, index }: { finding: Finding; index: number }) {
 
       {/* Suggested fix */}
       <div className="mb-4">
-        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">
+        <p className="mb-1 font-mono text-xs uppercase tracking-[0.02em] text-muted">
           Suggested fix
         </p>
         <p className="text-sm leading-relaxed text-foreground">
@@ -388,7 +388,7 @@ function FindingCard({ finding, index }: { finding: Finding; index: number }) {
       {/* Expandable: Why this matters */}
       <details className="group">
         <summary
-          className="flex cursor-pointer select-none list-none items-center gap-1.5 rounded-sm text-xs font-medium text-muted transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
+          className="flex cursor-pointer select-none list-none items-center gap-1.5 font-mono text-xs uppercase tracking-[0.02em] text-muted transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
         >
           {/* Chevron */}
           <svg

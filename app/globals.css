@@ -9,6 +9,7 @@
   --color-surface:             var(--surface);
   --color-muted:               var(--muted);
   --color-edge:                var(--edge);
+  --color-edge-strong:         var(--edge-strong);
   --color-accent:              var(--accent);
   --color-accent-fg:           var(--accent-fg);
 
@@ -26,18 +27,21 @@
   --color-severity-low-edge:   var(--severity-low-edge);
 
   /* ── Confidence ── */
-  --color-confidence-high:     var(--confidence-high);
-  --color-confidence-high-bg:  var(--confidence-high-bg);
+  --color-confidence-high:          var(--confidence-high);
+  --color-confidence-high-bg:       var(--confidence-high-bg);
+  --color-confidence-high-edge:     var(--confidence-high-edge);
 
-  --color-confidence-medium:   var(--confidence-medium);
-  --color-confidence-medium-bg:var(--confidence-medium-bg);
+  --color-confidence-medium:        var(--confidence-medium);
+  --color-confidence-medium-bg:     var(--confidence-medium-bg);
+  --color-confidence-medium-edge:   var(--confidence-medium-edge);
 
-  --color-confidence-low:      var(--confidence-low);
-  --color-confidence-low-bg:   var(--confidence-low-bg);
+  --color-confidence-low:           var(--confidence-low);
+  --color-confidence-low-bg:        var(--confidence-low-bg);
+  --color-confidence-low-edge:      var(--confidence-low-edge);
 
   /* ── Fonts ── */
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-azeret-mono);
 
   /* ── Radius → rounded-* utilities ── */
   --radius:      var(--rad-md);
@@ -57,18 +61,18 @@
   to   { opacity: 1; }
 }
 
-/* ── Shared input style (uses CSS tokens, not Tailwind utilities) ── */
+/* ── Shared input style ── */
 .input-base {
   display: block;
   width: 100%;
-  border-radius: var(--rad-md);
+  border-radius: 0;
   border: 1px solid var(--edge);
   background-color: var(--surface);
   padding: var(--space-2) var(--space-3);
   font-size: var(--size-sm);
   line-height: 1.5;
   color: var(--foreground);
-  transition: border-color 150ms, outline 150ms;
+  transition: border-color 150ms;
   appearance: none;
 }
 .input-base::placeholder {
@@ -76,9 +80,8 @@
   opacity: 1;
 }
 .input-base:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-  border-color: var(--accent);
+  outline: none;
+  border-color: var(--edge-strong);
 }
 
 /* ── Fade-in for <details> content when opened ── */
