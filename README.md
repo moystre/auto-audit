@@ -88,3 +88,23 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Design tokens
+
+All visual values live in `app/tokens.css` as CSS custom properties. Components reference tokens via Tailwind utilities mapped in `app/globals.css`; nothing is hard-coded.
+
+**Figma Variables are the source of truth.** The token file is kept in sync with the [Auto-Audit Figma file](https://www.figma.com/design/TOmwK2GwRy5JyEWXcoA2pQ/Auto-Audit) using the **Figma MCP** inside Claude Code. When the Figma variables change, run the sync prompt and Claude rewrites `tokens.css` to match.
+
+| Token group | Variables |
+|---|---|
+| Base palette | `--background`, `--foreground`, `--surface`, `--muted`, `--edge`, `--edge-strong`, `--accent`, `--accent-fg` |
+| Severity badges | `--severity-{high,medium,low}` — bg and border derived via `color-mix` at 12 % and 35 % |
+| Confidence badges | `--confidence-{high,medium,low}` — same derivation pattern |
+| Type | `--size-sm` |
+| Spacing | `--space-2`, `--space-3` |
+| Radius | `--rad-{sm,md,lg,xl,full}` (all `0` — square corners) |
+| Animation | `--duration-fade` |
+
+Text selection (`::selection`) is derived from `--foreground` / `--background`, so it inverts automatically with theme changes.

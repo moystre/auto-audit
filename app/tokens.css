@@ -1,66 +1,54 @@
 /* ─────────────────────────────────────────────
    Design tokens — single source of truth
+   Source: Figma Variables (Auto-Audit file)
+   Synced with Claude Code via the Figma MCP
    Import this file; never hard-code values.
    ───────────────────────────────────────────── */
 
 :root {
 
   /* ── Base palette ── */
-  --background:  #F8F7F5; /* warm off-white page bg   */
-  --foreground:  #020212; /* near-black — primary text */
-  --surface:     #F8F7F5; /* same as bg — no card lift */
-  --muted:       #696969; /* secondary text            */
-  --edge:        rgba(105,105,105,0.33); /* dividers, borders */
-  --edge-strong: #020212; /* input focus, button border */
+  --background:  #020212; /* dark navy page bg             */
+  --foreground:  #F7F7F7; /* near-white — primary text     */
+  --surface:     #020212; /* same as bg — no card lift     */
+  --muted:       #8A8A9A; /* secondary text                */
+  --edge:        rgba(247,247,247,0.18); /* dividers, borders */
+  --edge-strong: #F7F7F7; /* input focus, button border    */
   --accent:      #E30000; /* errors + required marker only */
-  --accent-fg:   #F8F7F5; /* beige — text on filled buttons */
+  --accent-fg:   #F7F7F7; /* text on filled buttons        */
 
-  /* ── Severity (soft muted tints) ── */
-  --severity-high:         #991B1B;
-  --severity-high-bg:      #FEF2F2;
-  --severity-high-edge:    #FECACA;
+  /* ── Severity (bg and border derived via color-mix) ── */
+  --severity-high:         #F87171;
+  --severity-high-bg:      color-mix(in srgb, var(--severity-high) 12%, var(--background));
+  --severity-high-edge:    color-mix(in srgb, var(--severity-high) 35%, var(--background));
 
-  --severity-medium:       #92400E;
-  --severity-medium-bg:    #FFFBEB;
-  --severity-medium-edge:  #FDE68A;
+  --severity-medium:       #FBB040;
+  --severity-medium-bg:    color-mix(in srgb, var(--severity-medium) 12%, var(--background));
+  --severity-medium-edge:  color-mix(in srgb, var(--severity-medium) 35%, var(--background));
 
-  --severity-low:          #1E40AF;
-  --severity-low-bg:       #EFF6FF;
-  --severity-low-edge:     #BFDBFE;
+  --severity-low:          #60A5FA;
+  --severity-low-bg:       color-mix(in srgb, var(--severity-low) 12%, var(--background));
+  --severity-low-edge:     color-mix(in srgb, var(--severity-low) 35%, var(--background));
 
   /* ── Confidence ── */
-  --confidence-high:       #065F46;
-  --confidence-high-bg:    #ECFDF5;
-  --confidence-high-edge:  #A7F3D0;
+  --confidence-high:        #34D399;
+  --confidence-high-bg:     color-mix(in srgb, var(--confidence-high) 12%, var(--background));
+  --confidence-high-edge:   color-mix(in srgb, var(--confidence-high) 35%, var(--background));
 
-  --confidence-medium:     #374151;
-  --confidence-medium-bg:  #F3F4F6;
-  --confidence-medium-edge:#D1D5DB;
+  --confidence-medium:      #9CA3AF;
+  --confidence-medium-bg:   color-mix(in srgb, var(--confidence-medium) 12%, var(--background));
+  --confidence-medium-edge: color-mix(in srgb, var(--confidence-medium) 35%, var(--background));
 
-  --confidence-low:        #4338CA;
-  --confidence-low-bg:     #EEF2FF;
-  --confidence-low-edge:   #C7D2FE;
+  --confidence-low:         #A78BFA;
+  --confidence-low-bg:      color-mix(in srgb, var(--confidence-low) 12%, var(--background));
+  --confidence-low-edge:    color-mix(in srgb, var(--confidence-low) 35%, var(--background));
 
-  /* ── Type scale ── */
-  --size-xs:    0.75rem;   /* 12px */
+  /* ── Type scale (used tokens only) ── */
   --size-sm:    0.875rem;  /* 14px */
-  --size-base:  1rem;      /* 16px */
-  --size-lg:    1.125rem;  /* 18px */
-  --size-xl:    1.25rem;   /* 20px */
-  --size-2xl:   1.5rem;    /* 24px */
-  --size-3xl:   1.875rem;  /* 30px */
-  --size-4xl:   2.25rem;   /* 36px */
 
-  /* ── Spacing scale ── */
-  --space-1:    0.25rem;   /*  4px */
+  /* ── Spacing (used tokens only) ── */
   --space-2:    0.5rem;    /*  8px */
   --space-3:    0.75rem;   /* 12px */
-  --space-4:    1rem;      /* 16px */
-  --space-6:    1.5rem;    /* 24px */
-  --space-8:    2rem;      /* 32px */
-  --space-12:   3rem;      /* 48px */
-  --space-16:   4rem;      /* 64px */
-  --space-24:   6rem;      /* 96px */
 
   /* ── Radius — all square ── */
   --rad-sm:     0;
