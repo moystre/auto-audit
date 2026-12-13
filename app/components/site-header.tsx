@@ -38,7 +38,7 @@ function Clock() {
 
 export function SiteHeader() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-background py-2">
+    <header className="fixed inset-x-0 top-0 z-50 bg-background py-2 print:hidden">
       <div className="grid grid-cols-2 gap-2 px-2 min-[810px]:grid-cols-4">
         {/* Col 1 */}
         <div className="flex items-center">

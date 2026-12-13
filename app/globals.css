@@ -108,3 +108,24 @@ main {
     height: 100%;
   }
 }
+
+/* Print / Save as PDF: white page, dark text, results only */
+@media print {
+  :root {
+    --background: #ffffff;
+    --foreground: #020212;
+    --muted: rgba(2, 2, 18, 0.6);
+    --edge: rgba(2, 2, 18, 0.2);
+    --severity-medium: #020212;
+    --severity-low: rgba(2, 2, 18, 0.6);
+    --confidence-high: #020212;
+    --confidence-medium: rgba(2, 2, 18, 0.6);
+  }
+  html, body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  article {
+    break-inside: avoid;
+  }
+}

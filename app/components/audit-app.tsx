@@ -190,7 +190,7 @@ export default function AuditApp() {
   }
 
   function handleFindingSelect(index: number) {
-    setSelectedIndex(index);
+    setSelectedIndex(index < 0 ? null : index);
   }
 
   const showForm =
@@ -201,7 +201,7 @@ export default function AuditApp() {
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px) and (min-height: 760px)");
     const apply = () => {
-      const locked = ui.phase !== "success" && mq.matches;
+      const locked = mq.matches;
       document.documentElement.classList.toggle("lock-scroll", locked);
       const lenis = (window as unknown as { __lenis?: { stop: () => void; start: () => void } }).__lenis;
       if (locked) {
@@ -220,7 +220,7 @@ export default function AuditApp() {
   }, [ui.phase]);
 
   return (
-    <main className={`${GRID} flex-1 pb-24`}>
+    <main className={`${GRID} flex-1 pb-24 lg:pb-0`}>
       {/* ── HERO + FORM: title and intro left, form right, same top line ── */}
       {ui.phase !== "success" && (
       <section className="col-span-full grid grid-cols-1 gap-2 pt-[66px] min-[810px]:grid-cols-4 min-[810px]:pt-[98px] min-[1200px]:pt-[162px]">
@@ -362,28 +362,70 @@ export default function AuditApp() {
         </section>
       )}
 
-      {/* ── RESULTS: domain + numbered findings scroll left, summary + map fixed right ── */}
+      {/* ── RESULTS: domain, summary, map fixed left; findings scroll on the right ── */}
       {ui.phase === "success" && (
-        <section className="col-span-full grid grid-cols-1 gap-2 pt-[66px] min-[810px]:grid-cols-4 min-[810px]:pt-[98px] min-[1200px]:pt-[162px]">
-          {/* Left: domain title + findings (scroll) */}
-          <div className={`${HALF} order-2 min-[810px]:order-1`}>
+        <section className="col-span-full grid grid-cols-1 gap-2 pt-[66px] min-[810px]:grid-cols-4 min-[810px]:pt-[98px] lg:h-screen lg:grid-rows-[minmax(0,1fr)] lg:pt-16 lg:pb-12">
+          {/* Left: no scroll needed */}
+          <div data-lenis-prevent className={`${HALF} lg:flex lg:min-h-0 lg:flex-col lg:overflow-hidden lg:pt-6 lg:pr-4`}>
             <p className={`${MONO} mb-3 text-muted`}>Auto-Audit results</p>
             <h1 className="break-words text-[48px] font-medium leading-none tracking-normal text-foreground min-[810px]:text-[72px] min-[1200px]:text-[108px]">
               {domainOf(ui.data.url || form.websiteUrl)}
             </h1>
 
+            <p className="mt-4 max-w-[720px] text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:text-[20px]">
+              {ui.data.summary}
+            </p>
+
             {ui.data.inputQuality === "vague" && (
-              <div className="mt-12 border border-edge p-4">
-                <p className={`${MONO} text-foreground`}>
-                  These findings are based on limited context. Adding your
-                  target audience and business goals will make them sharper.
-                </p>
-              </div>
+              <p className={`${MONO} mt-4 max-w-[560px] border border-edge p-3 text-foreground`}>
+                Based on limited context. Adding your target audience and
+                business goals will make these sharper.
+              </p>
             )}
 
-            <ol className="mt-16 border-b border-edge" role="list" aria-label="Findings">
+            <div className="mt-8 h-[260px] lg:h-auto lg:min-h-[140px] lg:flex-1">
+              <PriorityMap
+                findings={ui.data.findings}
+                selectedIndex={selectedIndex}
+                onSelect={handleFindingSelect}
+              />
+            </div>
+
+            <div className="mt-8 grid grid-cols-2 gap-2 print:hidden">
+              <a
+                href="https://calendly.com/micstudio/30min"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={BUTTON_CLASS}
+              >
+                Review with a designer
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  // open every "Why this matters" so it prints, then use the browser's Save as PDF
+                  document.querySelectorAll("details").forEach((d) => {
+                    d.open = true;
+                  });
+                  window.print();
+                  // close them again afterwards, so the page stays tidy
+                  document.querySelectorAll("details").forEach((d) => {
+                    d.open = false;
+                  });
+                }}
+                className={BUTTON_CLASS}
+              >
+                Download PDF
+              </button>
+            </div>
+          </div>
+
+          {/* Right: findings, scrolled separately */}
+          <div data-lenis-prevent data-findings-scroll className={`${HALF} mt-12 lg:mt-0 lg:min-h-0 lg:overflow-y-auto lg:pt-6 [scrollbar-width:thin]`}>
+            <p className={`${MONO} mb-3 text-muted`}>Findings</p>
+            <ol role="list" aria-label="Findings">
               {ui.data.findings.map((finding, i) => (
-                <li key={i} className="border-t border-edge py-2">
+                <li key={i} className="-mt-px first:mt-0">
                   <FindingCard
                     finding={finding}
                     index={i + 1}
@@ -392,44 +434,6 @@ export default function AuditApp() {
                 </li>
               ))}
             </ol>
-          </div>
-
-          {/* Right: summary + priority map + actions (fixed while the list scrolls) */}
-          <div className={`${HALF} order-1 min-[810px]:order-2`}>
-            <div className="lg:sticky lg:top-16">
-              <p className={`${MONO} mb-3 text-muted`}>Summary</p>
-              <p className="text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:text-[20px] min-[1200px]:text-[22px]">
-                {ui.data.summary}
-              </p>
-
-              <p className={`${MONO} mb-3 mt-12 text-muted`}>Priority map</p>
-              <PriorityMap
-                findings={ui.data.findings}
-                selectedIndex={selectedIndex}
-                onSelect={handleFindingSelect}
-              />
-
-              <div className="mt-12 flex flex-wrap items-center gap-4">
-                <a
-                  href="https://calendly.com/micstudio/30min"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={BUTTON_CLASS.replace("w-full", "w-auto")}
-                >
-                  Review with a designer
-                </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedIndex(null);
-                    setUi({ phase: "idle" });
-                  }}
-                  className={`${MONO_UPPER} underline underline-offset-2 transition-colors hover:text-muted focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-foreground`}
-                >
-                  Run another audit
-                </button>
-              </div>
-            </div>
           </div>
         </section>
       )}
@@ -505,12 +509,12 @@ function FindingCard({
       aria-label={`Finding ${index}: ${title}`}
       aria-current={selected ? "true" : undefined}
       className={`border p-4 transition-colors min-[1200px]:p-6 ${
-        selected ? "border-foreground" : "border-transparent"
+        selected ? "relative z-10 border-foreground" : "relative border-transparent border-y-edge hover:z-10 hover:border-foreground"
       }`}
     >
       <div className="grid grid-cols-[2.5rem_1fr] gap-x-2 min-[1200px]:grid-cols-[3.5rem_1fr]">
         {/* Number, matches the priority map */}
-        <span className="text-[20px] font-medium leading-[1.25] text-muted min-[1200px]:text-[22px]" aria-hidden="true">
+        <span className="text-[20px] font-medium leading-[1.25] min-[1200px]:text-[22px]" style={{ color: finding.severity === "low" ? "color-mix(in srgb, var(--foreground) 80%, transparent)" : `var(--severity-${finding.severity})` }} aria-hidden="true">
           {index}
         </span>
 
@@ -543,9 +547,9 @@ function FindingCard({
               Why this matters
             </summary>
 
-            <div className="detail-content mt-3 space-y-3 pl-5">
+            <div className="detail-content mt-3 space-y-3">
               <p className={`${MONO} text-foreground`}>{finding.why}</p>
-              <p className={`${MONO} border-l border-edge pl-3 text-muted`}>{finding.evidence}</p>
+              <p className={`${MONO} text-muted`}>{finding.evidence}</p>
             </div>
           </details>
         </div>

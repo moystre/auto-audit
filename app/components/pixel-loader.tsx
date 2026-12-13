@@ -20,7 +20,7 @@ const MESSAGES = [
 ];
 
 const LABEL_CLASS =
-  "font-mono text-[12px] uppercase tracking-[0.02em]";
+  "font-mono text-xs font-light leading-[1.4]";
 
 export function PixelLoader() {
   const [tick, setTick] = useState(0);
@@ -126,7 +126,7 @@ export function PixelLoader() {
         </p>
 
         <p
-          className="mt-1 text-sm text-foreground"
+          className="mt-2 text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:text-[20px] min-[1200px]:text-[22px]"
           role="status"
           aria-live="polite"
         >
