@@ -233,8 +233,7 @@ export default function AuditApp() {
             A first look at your website&apos;s UX and conversion
             potential, presenting 5 concrete issues that may cost you
             enquiries. Each comes with a suggested fix, ranked by impact.
-            No cost and no commitment. AI-powered. Your answers are not
-            stored.
+            No cost and no commitment.
           </p>
 
           <div className="mt-12">
@@ -244,6 +243,7 @@ export default function AuditApp() {
               <li>2. The agent reads your page and finds 5 issues relevant to your context</li>
               <li>3. See the issues on the priority map and download the results as a PDF</li>
             </ol>
+            <p className={`${MONO} mt-6 text-muted`}>AI-powered. Your answers are not stored.</p>
           </div>
         </div>
 
@@ -349,7 +349,7 @@ export default function AuditApp() {
                 </Field>
 
                 <button type="submit" className={BUTTON_CLASS}>
-                  Get my audit
+                  Generate audit
                 </button>
               </form>
             )}
