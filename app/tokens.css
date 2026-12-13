@@ -1,54 +1,62 @@
 /* ─────────────────────────────────────────────
    Design tokens — single source of truth
-   Source: Figma Variables (Auto-Audit file)
-   Synced with Claude Code via the Figma MCP
+   Source: Figma Variables, collection "Auto-Audit"
+   Synced with Claude Code via the Figma MCP (use_figma)
    Import this file; never hard-code values.
    ───────────────────────────────────────────── */
 
 :root {
 
   /* ── Base palette ── */
-  --background:  #020212; /* dark navy page bg             */
-  --foreground:  #F7F7F7; /* near-white — primary text     */
-  --surface:     #020212; /* same as bg — no card lift     */
-  --muted:       #8A8A9A; /* secondary text                */
-  --edge:        rgba(247,247,247,0.18); /* dividers, borders */
-  --edge-strong: #F7F7F7; /* input focus, button border    */
-  --accent:      #E30000; /* errors + required marker only */
-  --accent-fg:   #F7F7F7; /* text on filled buttons        */
+  --background:  #00074A;                   /* Figma: background    */
+  --foreground:  #F7F7F7;                   /* Figma: text          */
+  --surface:     var(--background);         /* mirrors background   */
+  --muted:       rgba(247,247,247,0.60);    /* Figma: text-muted    */
+  --edge:        rgba(105,105,105,0.33);    /* Figma: line          */
+  --edge-strong: var(--foreground);         /* mirrors foreground   */
+  --accent:      #E30000;                   /* Figma: accent        */
+  --accent-fg:   var(--foreground);         /* text on accent fills */
 
   /* ── Severity (bg and border derived via color-mix) ── */
-  --severity-high:         #F87171;
+  --severity-high:         #E30000;         /* Figma: impact-high   */
   --severity-high-bg:      color-mix(in srgb, var(--severity-high) 12%, var(--background));
   --severity-high-edge:    color-mix(in srgb, var(--severity-high) 35%, var(--background));
 
-  --severity-medium:       #FBB040;
+  --severity-medium:       #F7F7F7;         /* Figma: impact-medium */
   --severity-medium-bg:    color-mix(in srgb, var(--severity-medium) 12%, var(--background));
   --severity-medium-edge:  color-mix(in srgb, var(--severity-medium) 35%, var(--background));
 
-  --severity-low:          #60A5FA;
+  --severity-low:          rgba(247,247,247,0.60); /* Figma: impact-low */
   --severity-low-bg:       color-mix(in srgb, var(--severity-low) 12%, var(--background));
   --severity-low-edge:     color-mix(in srgb, var(--severity-low) 35%, var(--background));
 
   /* ── Confidence ── */
-  --confidence-high:        #34D399;
+  --confidence-high:        #F7F7F7;        /* Figma: sure-high     */
   --confidence-high-bg:     color-mix(in srgb, var(--confidence-high) 12%, var(--background));
   --confidence-high-edge:   color-mix(in srgb, var(--confidence-high) 35%, var(--background));
 
-  --confidence-medium:      #9CA3AF;
+  --confidence-medium:      rgba(247,247,247,0.60); /* Figma: sure-medium */
   --confidence-medium-bg:   color-mix(in srgb, var(--confidence-medium) 12%, var(--background));
   --confidence-medium-edge: color-mix(in srgb, var(--confidence-medium) 35%, var(--background));
 
-  --confidence-low:         #A78BFA;
+  --confidence-low:         #6B85FF;        /* Figma: sure-low      */
   --confidence-low-bg:      color-mix(in srgb, var(--confidence-low) 12%, var(--background));
   --confidence-low-edge:    color-mix(in srgb, var(--confidence-low) 35%, var(--background));
 
-  /* ── Type scale (used tokens only) ── */
-  --size-sm:    0.875rem;  /* 14px */
+  /* ── Type scale ── Figma: size/* ── */
+  --size-xs:   0.75rem;   /* Figma: size/xs  = 12 */
+  --size-base: 1rem;      /* Figma: size/base = 16 */
+  --size-lg:   1.5rem;    /* Figma: size/lg  = 24 */
+  --size-xl:   2.25rem;   /* Figma: size/xl  = 36 */
+  --size-sm:   var(--size-xs); /* alias used in globals.css */
 
-  /* ── Spacing (used tokens only) ── */
-  --space-2:    0.5rem;    /*  8px */
-  --space-3:    0.75rem;   /* 12px */
+  /* ── Spacing ── Figma: space/* ── */
+  --space-s:  0.5rem;    /* Figma: space/s  =  8 */
+  --space-m:  1rem;      /* Figma: space/m  = 16 */
+  --space-l:  2rem;      /* Figma: space/l  = 32 */
+  --space-xl: 4rem;      /* Figma: space/xl = 64 */
+  --space-2:  var(--space-s); /* alias used in globals.css */
+  --space-3:  var(--space-s); /* alias used in globals.css */
 
   /* ── Radius — all square ── */
   --rad-sm:     0;

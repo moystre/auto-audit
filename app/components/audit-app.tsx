@@ -1,27 +1,27 @@
-'use client';
+"use client";
 
-import { useState, useRef, type FormEvent, type ReactNode } from 'react';
+import {
+  useState,
+  useRef,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
-// ── Types ──────────────────────────────────────────────────────────────────
+import type { Finding, Level } from "./findings-types";
+import { PriorityMap } from "./priority-map";
+import { ConfidencePixels } from "./confidence-pixels";
+import { PixelLoader } from "./pixel-loader";
 
-type Severity   = 'high' | 'medium' | 'low';
-type Confidence = 'high' | 'medium' | 'low';
-type ErrorCode  = 'INVALID_INPUT' | 'SITE_UNREACHABLE' | 'MODEL_ERROR' | 'RATE_LIMITED';
-
-type Finding = {
-  title: string;
-  severity: Severity;
-  confidence: Confidence;
-  confidenceReason: string;
-  why: string;
-  suggestedFix: string;
-  evidence: string;
-};
+type ErrorCode =
+  | "INVALID_INPUT"
+  | "SITE_UNREACHABLE"
+  | "MODEL_ERROR"
+  | "RATE_LIMITED";
 
 type AuditResult = {
   url: string;
   summary: string;
-  inputQuality: 'good' | 'vague';
+  inputQuality: "good" | "vague";
   findings: Finding[];
 };
 
@@ -33,61 +33,112 @@ type FormValues = {
 };
 
 type UIState =
-  | { phase: 'idle' }
-  | { phase: 'loading'; stage: string }
-  | { phase: 'success'; data: AuditResult }
-  | { phase: 'error'; code: ErrorCode };
+  | { phase: "idle" }
+  | { phase: "loading"; stage: string }
+  | { phase: "success"; data: AuditResult }
+  | { phase: "error"; code: ErrorCode };
 
-// ── Static config ──────────────────────────────────────────────────────────
-
-const STAGES = [
-  'Fetching the site...',
-  'Analysing the page...',
-  'Preparing your findings...',
-];
-
-const SEVERITY_STYLES: Record<Severity, { label: string; cls: string }> = {
-  high:   { label: 'High impact',   cls: 'bg-severity-high-bg text-severity-high border border-severity-high-edge font-mono text-xs uppercase tracking-[0.02em]' },
-  medium: { label: 'Medium impact', cls: 'bg-severity-medium-bg text-severity-medium border border-severity-medium-edge font-mono text-xs uppercase tracking-[0.02em]' },
-  low:    { label: 'Low impact',    cls: 'bg-severity-low-bg text-severity-low border border-severity-low-edge font-mono text-xs uppercase tracking-[0.02em]' },
+const SEVERITY_STYLES: Record<
+  Level,
+  { label: string; cls: string }
+> = {
+  high: {
+    label: "High impact",
+    cls: "bg-severity-high-bg text-severity-high border border-severity-high-edge font-mono text-xs uppercase tracking-[0.02em]",
+  },
+  medium: {
+    label: "Medium impact",
+    cls: "bg-severity-medium-bg text-severity-medium border border-severity-medium-edge font-mono text-xs uppercase tracking-[0.02em]",
+  },
+  low: {
+    label: "Low impact",
+    cls: "bg-severity-low-bg text-severity-low border border-severity-low-edge font-mono text-xs uppercase tracking-[0.02em]",
+  },
 };
 
-const CONFIDENCE_LABEL: Record<Confidence, string> = {
-  high:   'AI is sure',
-  medium: 'AI is fairly sure',
-  low:    'AI is unsure - please check',
-};
-const CONFIDENCE_CLS: Record<Confidence, string> = {
-  high:   'bg-confidence-high-bg text-confidence-high border border-confidence-high-edge font-mono text-xs uppercase tracking-[0.02em]',
-  medium: 'bg-confidence-medium-bg text-confidence-medium border border-confidence-medium-edge font-mono text-xs uppercase tracking-[0.02em]',
-  low:    'bg-confidence-low-bg text-confidence-low border border-confidence-low-edge font-mono text-xs uppercase tracking-[0.02em]',
+const CONFIDENCE_LABEL: Record<Level, string> = {
+  high: "AI is sure",
+  medium: "AI is fairly sure",
+  low: "AI is unsure - please check",
 };
 
-const ERROR_COPY: Record<ErrorCode, { title: string; body: string }> = {
-  INVALID_INPUT:    { title: 'Check the URL',      body: 'Please enter a full website address, including https://' },
-  SITE_UNREACHABLE: { title: 'Site not reachable', body: 'We could not load that website. Check the URL is correct and publicly accessible, then try again.' },
-  MODEL_ERROR:      { title: 'Analysis failed',    body: 'Something went wrong. Please try again in a moment.' },
-  RATE_LIMITED:     { title: 'Too many audits',    body: 'You have run 5 audits in the past hour. Please wait a little while before trying again.' },
+const CONFIDENCE_CLS: Record<Level, string> = {
+  high: "bg-confidence-high-bg text-confidence-high border border-confidence-high-edge",
+  medium:
+    "bg-confidence-medium-bg text-confidence-medium border border-confidence-medium-edge",
+  low: "bg-confidence-low-bg text-confidence-low border border-confidence-low-edge",
 };
 
-// ── Helpers ────────────────────────────────────────────────────────────────
+const ERROR_COPY: Record<
+  ErrorCode,
+  { title: string; body: string }
+> = {
+  INVALID_INPUT: {
+    title: "Check the URL",
+    body: "Please enter a full website address, including https://",
+  },
+  SITE_UNREACHABLE: {
+    title: "Site not reachable",
+    body: "We could not load that website. Check the URL is correct and publicly accessible, then try again.",
+  },
+  MODEL_ERROR: {
+    title: "Analysis failed",
+    body: "Something went wrong. Please try again in a moment.",
+  },
+  RATE_LIMITED: {
+    title: "Too many audits",
+    body: "You have run 5 audits in the past hour. Please wait a little while before trying again.",
+  },
+};
 
-/** Strip the "Needs a human check: " prefix the model adds to low-confidence titles. */
-function cleanTitle(title: string): string {
-  return title.replace(/^needs a human check:\s*/i, '').trim();
+function getErrorCopy(code: string): { title: string; body: string } {
+  return ERROR_COPY[code as ErrorCode] ?? ERROR_COPY.MODEL_ERROR;
 }
 
-// ── Main component ──────────────────────────────────────────────────────────
+function cleanTitle(title: string): string {
+  return title
+    .replace(/^needs a human check:\s*/i, "")
+    .trim();
+}
+
+/* ── Layout constants (Tailwind v4, tokens only) ── */
+
+// Mono: Azeret Mono 300, 12px, line-height 1.4, normal case
+const MONO = "font-mono text-xs font-light leading-[1.4]";
+// Uppercase is used only for nav links, footer links and buttons
+const MONO_UPPER = `${MONO} uppercase`;
+// Section top padding: 64px phone / 96px tablet / 128px desktop
+const SECTION_PAD = "pt-16 min-[810px]:pt-24 min-[1200px]:pt-32";
+// 4-column page grid, 8px outer padding, 8px gutter; single column < 810px
+const GRID =
+  "grid grid-cols-1 gap-2 px-2 min-[810px]:grid-cols-4";
+// Two-column span that degrades to full width on the phone grid
+const HALF = "col-span-full min-[810px]:col-span-2";
+
+const BUTTON_CLASS =
+  "inline-flex w-full items-center justify-center border border-foreground bg-transparent px-5 py-3 font-mono text-xs font-light uppercase leading-[1.4] text-foreground transition-colors hover:bg-foreground hover:text-accent-fg focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+
+const INPUT_LABEL_CLASS = `${MONO} mb-2 block text-foreground`;
 
 export default function AuditApp() {
   const [form, setForm] = useState<FormValues>({
-    websiteUrl: '',
-    targetAudience: '',
-    businessGoals: '',
-    reasoning: '',
+    websiteUrl: "",
+    targetAudience: "",
+    businessGoals: "",
+    reasoning: "",
   });
-  const [ui, setUi] = useState<UIState>({ phase: 'idle' });
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const [ui, setUi] = useState<UIState>({
+    phase: "idle",
+  });
+
+  const [selectedIndex, setSelectedIndex] = useState<
+    number | null
+  >(null);
+
+  const timers = useRef<
+    ReturnType<typeof setTimeout>[]
+  >([]);
 
   function clearTimers() {
     timers.current.forEach(clearTimeout);
@@ -97,221 +148,287 @@ export default function AuditApp() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     clearTimers();
-    setUi({ phase: 'loading', stage: STAGES[0] });
-
-    timers.current = [
-      setTimeout(
-        () => setUi(u => u.phase === 'loading' ? { phase: 'loading', stage: STAGES[1] } : u),
-        3_000,
-      ),
-      setTimeout(
-        () => setUi(u => u.phase === 'loading' ? { phase: 'loading', stage: STAGES[2] } : u),
-        11_000,
-      ),
-    ];
+    setSelectedIndex(null);
+    setUi({ phase: "loading", stage: "" });
 
     try {
-      const res  = await fetch('/api/audit', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify(form),
+      const res = await fetch("/api/audit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
       });
-      clearTimers();
+
       const data = await res.json();
+
       if (!res.ok) {
-        setUi({ phase: 'error', code: (data.error as ErrorCode) ?? 'MODEL_ERROR' });
+        const raw: string = data.error ?? "MODEL_ERROR";
+        const code = (raw in ERROR_COPY ? raw : "MODEL_ERROR") as ErrorCode;
+        setUi({ phase: "error", code });
       } else {
-        setUi({ phase: 'success', data });
+        setUi({
+          phase: "success",
+          data,
+        });
       }
     } catch {
-      clearTimers();
-      setUi({ phase: 'error', code: 'MODEL_ERROR' });
+      setUi({
+        phase: "error",
+        code: "MODEL_ERROR",
+      });
     }
   }
 
-  const showForm = ui.phase === 'idle' || ui.phase === 'error';
+  function handleFindingSelect(index: number) {
+    setSelectedIndex(index);
+  }
+
+  const showForm =
+    ui.phase === "idle" || ui.phase === "error";
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-xl px-6 py-16">
+    <main className={`${GRID} flex-1 pb-16`}>
+      {/* ── HERO ── */}
+      <section
+        className={`col-span-full grid grid-cols-1 gap-2 pt-[66px] min-[810px]:grid-cols-4 min-[810px]:pt-[98px] min-[1200px]:pt-[162px]`}
+      >
+        <h1 className="col-span-full text-[48px] font-medium leading-none tracking-normal text-foreground min-[810px]:col-span-2 min-[810px]:text-[72px] min-[1200px]:text-[108px]">
+          Auto-Audit
+        </h1>
 
-        {/* ── Intro ── */}
-        <header className="mb-10">
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.02em] text-muted">
-            MicStudio
-          </p>
-          <h1 className="mb-3 text-3xl font-medium tracking-tight text-foreground">
-            Auto-Audit
-          </h1>
-          <p className="text-sm leading-relaxed text-muted">
-            An AI-powered first pass at your site&rsquo;s UX and conversion
-            potential. Not a full audit, but a useful starting point.
-          </p>
-        </header>
+        <p className="col-span-full text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:col-span-2 min-[810px]:text-[20px] min-[1200px]:text-[22px]">
+          An AI-powered first pass at your site&apos;s UX and
+          conversion potential. Not a full audit, but a useful
+          starting point.
+        </p>
+      </section>
 
-        {/* ── Error banner ── */}
-        {ui.phase === 'error' && (
-          <div
-            role="alert"
-            className="mb-6 animate-fade-in border border-accent bg-severity-high-bg px-4 py-3"
-          >
-            <p className="font-mono text-xs uppercase tracking-[0.02em] text-accent">
-              {ERROR_COPY[ui.code].title}
-            </p>
-            <p className="mt-1 text-sm text-foreground">
-              {ERROR_COPY[ui.code].body}
-            </p>
+      {/* ── FORM / LOADING ── */}
+      {(showForm || ui.phase === "loading") && (
+        <section className={`col-span-full grid grid-cols-1 gap-2 min-[810px]:grid-cols-4 ${SECTION_PAD}`}>
+          {/* How it works */}
+          <div className={HALF}>
+            <p className={`${MONO} text-muted`}>How it works</p>
+            <ol className={`mt-4 space-y-2 ${MONO} text-foreground`}>
+              <li>1. Tell it about your site and goals</li>
+              <li>2. It reads your page and finds 5 issues</li>
+              <li>3. Review with a designer if you want to go deeper</li>
+            </ol>
           </div>
-        )}
 
-        {/* ── Form ── */}
-        {showForm && (
-          <form
-            onSubmit={handleSubmit}
-            className="animate-fade-in space-y-5"
-            noValidate
-          >
-            <Field
-              id="websiteUrl"
-              label="Current website"
-              required
-            >
-              <input
-                id="websiteUrl"
-                type="url"
-                required
-                autoComplete="url"
-                placeholder="https://example.com"
-                value={form.websiteUrl}
-                onChange={e => setForm(f => ({ ...f, websiteUrl: e.target.value }))}
-                className="input-base"
-              />
-            </Field>
-
-            <Field
-              id="targetAudience"
-              label="Target audience"
-            >
-              <input
-                id="targetAudience"
-                type="text"
-                placeholder="e.g. small business owners, coffee shops"
-                value={form.targetAudience}
-                onChange={e => setForm(f => ({ ...f, targetAudience: e.target.value }))}
-                className="input-base"
-              />
-            </Field>
-
-            <Field
-              id="businessGoals"
-              label="Business goals"
-            >
-              <input
-                id="businessGoals"
-                type="text"
-                placeholder="e.g. book a discovery call, get more project enquiries"
-                value={form.businessGoals}
-                onChange={e => setForm(f => ({ ...f, businessGoals: e.target.value }))}
-                className="input-base"
-              />
-            </Field>
-
-            <Field
-              id="reasoning"
-              label="What is not working?"
-            >
-              <textarea
-                id="reasoning"
-                rows={3}
-                placeholder="e.g. bounce rate is high and I am not getting enquiries"
-                value={form.reasoning}
-                onChange={e => setForm(f => ({ ...f, reasoning: e.target.value }))}
-                className="input-base resize-none"
-              />
-            </Field>
-
-            <button
-              type="submit"
-              className="w-full border border-foreground bg-transparent px-5 py-2 font-mono text-xs uppercase tracking-[0.02em] text-foreground transition-colors hover:bg-foreground hover:text-accent-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-            >
-              Get my audit
-            </button>
-          </form>
-        )}
-
-        {/* ── Loading ── */}
-        {ui.phase === 'loading' && (
-          <div
-            aria-live="polite"
-            className="flex animate-fade-in flex-col items-center gap-4 py-20"
-          >
-            <div
-              aria-hidden="true"
-              className="h-5 w-5 animate-spin rounded-full border-2 border-edge border-t-foreground"
-            />
-            <p className="font-mono text-xs uppercase tracking-[0.02em] text-muted">{ui.stage}</p>
-          </div>
-        )}
-
-        {/* ── Results ── */}
-        {ui.phase === 'success' && (
-          <div className="animate-fade-in space-y-8">
-
-            {/* Vague input notice */}
-            {ui.data.inputQuality === 'vague' && (
-              <div className="border border-edge px-4 py-4">
-                <p className="text-sm text-foreground">
-                  These findings are based on limited context. Adding your target
-                  audience and business goals will make them sharper.
+          {/* Error banner + form / loader */}
+          <div className={HALF}>
+            {ui.phase === "error" && (
+              <div
+                role="alert"
+                className="animate-fade-in mb-6 border border-accent bg-severity-high-bg px-4 py-3"
+              >
+                <p className={`${MONO} text-accent`}>
+                  {getErrorCopy(ui.code).title}
                 </p>
+
+                <p className="mt-1 text-sm text-foreground">
+                  {getErrorCopy(ui.code).body}
+                </p>
+              </div>
+            )}
+
+            {showForm && (
+              <form
+                onSubmit={handleSubmit}
+                className="animate-fade-in space-y-5"
+                noValidate
+              >
+                <Field
+                  id="websiteUrl"
+                  label="Current website"
+                  required
+                >
+                  <input
+                    id="websiteUrl"
+                    type="url"
+                    required
+                    autoComplete="url"
+                    placeholder="https://example.com"
+                    value={form.websiteUrl}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        websiteUrl: e.target.value,
+                      }))
+                    }
+                    className="input-base"
+                  />
+                </Field>
+
+                <Field
+                  id="targetAudience"
+                  label="Target audience"
+                >
+                  <input
+                    id="targetAudience"
+                    type="text"
+                    placeholder="e.g. small business owners, coffee shops"
+                    value={form.targetAudience}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        targetAudience: e.target.value,
+                      }))
+                    }
+                    className="input-base"
+                  />
+                </Field>
+
+                <Field
+                  id="businessGoals"
+                  label="Business goals"
+                >
+                  <input
+                    id="businessGoals"
+                    type="text"
+                    placeholder="e.g. book a discovery call, get more project enquiries"
+                    value={form.businessGoals}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        businessGoals: e.target.value,
+                      }))
+                    }
+                    className="input-base"
+                  />
+                </Field>
+
+                <Field
+                  id="reasoning"
+                  label="What is not working?"
+                >
+                  <textarea
+                    id="reasoning"
+                    rows={3}
+                    placeholder="e.g. bounce rate is high and I am not getting enquiries"
+                    value={form.reasoning}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        reasoning: e.target.value,
+                      }))
+                    }
+                    className="input-base resize-none"
+                  />
+                </Field>
+
+                <button type="submit" className={BUTTON_CLASS}>
+                  Get my audit
+                </button>
+              </form>
+            )}
+
+            {ui.phase === "loading" && (
+              <div className="flex animate-fade-in flex-col items-start gap-4 py-10">
+                <PixelLoader />
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* ── RESULTS ── */}
+      {ui.phase === "success" && (
+        <section className={`col-span-full grid grid-cols-1 gap-2 min-[810px]:grid-cols-4 ${SECTION_PAD}`}>
+          {/* Priority map - sticky below the fixed header on >= 1024px */}
+          <div className="col-span-full min-[810px]:col-span-2 lg:col-span-2">
+            <div className="self-start lg:sticky lg:top-16">
+              <p
+                id="priority-heading"
+                className={`${MONO} mb-3 text-muted`}
+              >
+                Priority map
+              </p>
+
+              <PriorityMap
+                findings={ui.data.findings}
+                selectedIndex={selectedIndex}
+                onSelect={handleFindingSelect}
+              />
+            </div>
+          </div>
+
+          {/* Summary + findings + handover */}
+          <div className="col-span-full min-[810px]:col-span-2 lg:col-span-2">
+            {/* Vague input notice */}
+            {ui.data.inputQuality === "vague" && (
+              <div className="mb-10 border border-edge px-4 py-4">
+                <p className="text-sm text-foreground">
+                  These findings are based on limited context.
+                  Adding your target audience and business goals
+                  will make them sharper.
+                </p>
+
                 <button
                   type="button"
-                  onClick={() => setUi({ phase: 'idle' })}
-                  className="mt-2 text-sm text-foreground underline underline-offset-2 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2"
+                  onClick={() =>
+                    setUi({ phase: "idle" })
+                  }
+                  className={`${MONO_UPPER} mt-3 underline underline-offset-2 transition-colors hover:text-muted focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-foreground`}
                 >
                   Edit and re-run
                 </button>
               </div>
             )}
 
+            {/* Summary */}
+            <p className="text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:text-[20px] min-[1200px]:text-[22px]">
+              {ui.data.summary}
+            </p>
+
             {/* Findings */}
-            <section>
-              <p className="mb-3 font-mono text-xs uppercase tracking-[0.02em] text-muted">
-                Findings
-              </p>
-              <ul className="divide-y divide-edge" role="list">
-                {ui.data.findings.map((finding, i) => (
-                  <li key={i}>
-                    <FindingCard finding={finding} index={i + 1} />
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <p
+              id="findings-heading"
+              className={`${MONO} mb-3 mt-10 text-muted`}
+            >
+              Findings
+            </p>
+
+            <ul
+              className="divide-y divide-edge"
+              role="list"
+            >
+              {ui.data.findings.map((finding, i) => (
+                <li key={i}>
+                  <FindingCard
+                    finding={finding}
+                    index={i + 1}
+                    selected={selectedIndex === i}
+                  />
+                </li>
+              ))}
+            </ul>
 
             {/* Human handover */}
             <div className="border-t border-edge pt-8 text-center">
               <p className="mb-4 text-sm text-muted">
                 Want a full review? A designer can go deeper.
               </p>
+
               <a
                 href="https://calendly.com/micstudio/30min"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-foreground bg-transparent px-5 py-2 font-mono text-xs uppercase tracking-[0.02em] text-foreground transition-colors hover:bg-foreground hover:text-accent-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                className={BUTTON_CLASS.replace("w-full", "w-auto")}
               >
                 Review with a designer
               </a>
             </div>
-
           </div>
-        )}
-
-      </div>
+        </section>
+      )}
     </main>
   );
 }
 
-// ── Field wrapper ──────────────────────────────────────────────────────────
+// Field wrapper
 
 function Field({
   id,
@@ -328,45 +445,75 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block font-mono text-xs uppercase tracking-[0.02em] text-foreground">
+      <label
+        htmlFor={id}
+        className={INPUT_LABEL_CLASS}
+      >
         {label}
+
         {required && (
           <>
-            <span className="ml-1 text-accent" aria-hidden="true">*</span>
+            <span
+              className="ml-1 text-accent"
+              aria-hidden="true"
+            >
+              *
+            </span>
             <span className="sr-only"> (required)</span>
           </>
         )}
       </label>
+
       {children}
+
       {helper && (
-        <p className="mt-1 text-xs text-muted">{helper}</p>
+        <p className="mt-1 text-xs text-muted">
+          {helper}
+        </p>
       )}
     </div>
   );
 }
 
-// ── Finding card ───────────────────────────────────────────────────────────
+// Finding card
 
-function FindingCard({ finding, index }: { finding: Finding; index: number }) {
-  const sev  = SEVERITY_STYLES[finding.severity];
-  const conf = {
-    label: CONFIDENCE_LABEL[finding.confidence],
-    cls:   CONFIDENCE_CLS[finding.confidence],
-  };
+function FindingCard({
+  finding,
+  index,
+  selected,
+}: {
+  finding: Finding;
+  index: number;
+  selected: boolean;
+}) {
+  const sev = SEVERITY_STYLES[finding.severity];
   const title = cleanTitle(finding.title);
 
   return (
     <article
-      className="py-6"
+      id={`finding-${index - 1}`}
+      tabIndex={-1}
       aria-label={`Finding ${index}: ${title}`}
+      aria-current={selected ? "true" : undefined}
+      className={`py-6 transition-colors ${
+        selected
+          ? "border-l-2 border-accent pl-4"
+          : "border-l-2 border-transparent"
+      }`}
     >
       {/* Badges */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className={`inline-flex items-center px-2 py-0.5 ${sev.cls}`}>
+        <span
+          className={`inline-flex items-center px-2 py-0.5 ${sev.cls}`}
+        >
           {sev.label}
         </span>
-        <span className={`inline-flex items-center px-2 py-0.5 ${conf.cls}`}>
-          {conf.label}
+
+        <span
+          className={`inline-flex items-center gap-2 px-2 py-0.5 font-mono text-xs uppercase tracking-[0.02em] ${CONFIDENCE_CLS[finding.confidence]}`}
+        >
+          {CONFIDENCE_LABEL[finding.confidence]}
+          <ConfidencePixels level={finding.confidence} />
         </span>
       </div>
 
@@ -374,26 +521,27 @@ function FindingCard({ finding, index }: { finding: Finding; index: number }) {
       <h3 className="mb-1 text-sm font-semibold leading-snug text-foreground">
         {title}
       </h3>
-      <p className="mb-3 text-xs text-muted">{finding.confidenceReason}</p>
+
+      <p className="mb-3 text-xs text-muted">
+        {finding.confidenceReason}
+      </p>
 
       {/* Suggested fix */}
       <div className="mb-4">
         <p className="mb-1 font-mono text-xs uppercase tracking-[0.02em] text-muted">
           Suggested fix
         </p>
+
         <p className="text-sm leading-relaxed text-foreground">
           {finding.suggestedFix}
         </p>
       </div>
 
-      {/* Expandable: Why this matters */}
+      {/* Why this matters */}
       <details className="group">
-        <summary
-          className="flex cursor-pointer select-none list-none items-center gap-1.5 font-mono text-xs uppercase tracking-[0.02em] text-muted transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
-        >
-          {/* Chevron */}
+        <summary className="flex cursor-pointer select-none list-none items-center gap-1.5 font-mono text-xs uppercase tracking-[0.02em] text-muted transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
           <svg
-            className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90"
+            className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90 motion-reduce:transition-none"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 20 20"
             fill="currentColor"
@@ -405,6 +553,7 @@ function FindingCard({ finding, index }: { finding: Finding; index: number }) {
               clipRule="evenodd"
             />
           </svg>
+
           Why this matters
         </summary>
 
@@ -412,6 +561,7 @@ function FindingCard({ finding, index }: { finding: Finding; index: number }) {
           <p className="text-sm leading-relaxed text-foreground">
             {finding.why}
           </p>
+
           <p className="border-l-2 border-edge pl-3 text-sm italic leading-relaxed text-muted">
             {finding.evidence}
           </p>

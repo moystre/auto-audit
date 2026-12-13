@@ -1,5 +1,21 @@
 # Build notes
 
+## 2026-12-12 — Design tokens synced from Figma via use_figma (`app/tokens.css`)
+
+### What was AI-assisted
+Claude Code used the Figma MCP `use_figma` tool to run `figma.variables.getLocalVariableCollectionsAsync()` and `figma.variables.getLocalVariablesAsync()` directly in the Auto-Audit Figma file (file key `TOmwK2GwRy5JyEWXcoA2pQ`). All alias references were resolved to their concrete values in the plugin code before returning. No write operations were made to Figma.
+
+### Variables read (collection: "Auto-Audit")
+Colors: `background #0B0BE6`, `text #F7F7F7`, `text-muted rgba(247,247,247,0.60)`, `line rgba(105,105,105,0.33)`, `accent #E30000`, `impact-{high,medium,low}`, `sure-{high,medium,low}` (including periwinkle `#6B85FF` for sure-low).
+Sizes: `size/xs=12`, `size/base=16`, `size/lg=24`, `size/xl=36`.
+Spacing: `space/s=8`, `space/m=16`, `space/l=32`, `space/xl=64`.
+
+### Mapping approach
+Figma variable names mapped to existing CSS token names (e.g. `impact-high` → `--severity-high`). Tokens with no Figma source (`--surface`, `--edge-strong`, `--accent-fg`) aliased to nearest semantic token. Badge `-bg` and `-edge` tokens derived via `color-mix` (12%/35%). `globals.css` compatibility aliases (`--space-2`, `--space-3`, `--size-sm`) kept pointing to Figma-sourced values.
+
+### How output was checked
+Reviewed all 19 Figma variable values in the plugin output, confirmed hex/rgba values parsed correctly, verified no aliased variables remained unresolved.
+
 ## 2026-12-04 — Audit API route (`app/api/audit/route.ts`)
 
 ### What was AI-assisted

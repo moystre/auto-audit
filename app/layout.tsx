@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Azeret_Mono } from "next/font/google";
 import "./globals.css";
+import { SmoothScroll } from "./components/smooth-scroll";
+import { SiteHeader } from "./components/site-header";
+import { SiteFooter } from "./components/site-footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -11,7 +14,7 @@ const geistSans = Geist({
 const azeretMono = Azeret_Mono({
   variable: "--font-azeret-mono",
   subsets: ["latin"],
-  weight: ["400"],
+  weight: ["300", "400"],
 });
 
 export const metadata: Metadata = {
@@ -25,7 +28,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${azeretMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <SmoothScroll>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </SmoothScroll>
+      </body>
     </html>
   );
 }

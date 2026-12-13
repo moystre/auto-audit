@@ -2,8 +2,6 @@
 @import "./tokens.css";
 
 @theme inline {
-
-  /* ── Base palette → Tailwind colour utilities ── */
   --color-background:          var(--background);
   --color-foreground:          var(--foreground);
   --color-surface:             var(--surface);
@@ -13,37 +11,29 @@
   --color-accent:              var(--accent);
   --color-accent-fg:           var(--accent-fg);
 
-  /* ── Severity ── */
   --color-severity-high:       var(--severity-high);
   --color-severity-high-bg:    var(--severity-high-bg);
   --color-severity-high-edge:  var(--severity-high-edge);
-
   --color-severity-medium:     var(--severity-medium);
   --color-severity-medium-bg:  var(--severity-medium-bg);
   --color-severity-medium-edge:var(--severity-medium-edge);
-
   --color-severity-low:        var(--severity-low);
   --color-severity-low-bg:     var(--severity-low-bg);
   --color-severity-low-edge:   var(--severity-low-edge);
 
-  /* ── Confidence ── */
   --color-confidence-high:          var(--confidence-high);
   --color-confidence-high-bg:       var(--confidence-high-bg);
   --color-confidence-high-edge:     var(--confidence-high-edge);
-
   --color-confidence-medium:        var(--confidence-medium);
   --color-confidence-medium-bg:     var(--confidence-medium-bg);
   --color-confidence-medium-edge:   var(--confidence-medium-edge);
-
   --color-confidence-low:           var(--confidence-low);
   --color-confidence-low-bg:        var(--confidence-low-bg);
   --color-confidence-low-edge:      var(--confidence-low-edge);
 
-  /* ── Fonts ── */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-azeret-mono);
 
-  /* ── Radius → rounded-* utilities ── */
   --radius:      var(--rad-md);
   --radius-sm:   var(--rad-sm);
   --radius-md:   var(--rad-md);
@@ -51,9 +41,7 @@
   --radius-xl:   var(--rad-xl);
   --radius-full: var(--rad-full);
 
-  /* ── Animation ── */
   --animate-fade-in: fade-in var(--duration-fade) ease-in-out both;
-
 }
 
 @keyframes fade-in {
@@ -61,21 +49,23 @@
   to   { opacity: 1; }
 }
 
-/* ── Shared input style ── */
+/* Shared input style: 16px text so phones do not zoom; square corners */
 .input-base {
   display: block;
   width: 100%;
   border-radius: 0;
   border: 1px solid var(--edge);
-  background-color: var(--surface);
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--size-sm);
+  background-color: transparent;
+  padding: var(--space-m);
+  font-size: var(--size-base);
   line-height: 1.5;
   color: var(--foreground);
   transition: border-color 150ms;
   appearance: none;
 }
 .input-base::placeholder {
+  font-family: var(--font-mono, monospace);
+  font-weight: 300;
   color: var(--muted);
   opacity: 1;
 }
@@ -84,19 +74,14 @@
   border-color: var(--edge-strong);
 }
 
-/* ── Fade-in for <details> content when opened ── */
 details[open] > .detail-content {
   animation: fade-in var(--duration-fade) ease-in-out;
 }
 
-/* ── Respect reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
   details[open] > .detail-content {
     animation: none;
-  }
-  .animate-spin {
-    animation-duration: 0.01ms !important;
   }
 }
 
@@ -104,6 +89,10 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+main {
+  flex: 1 1 auto;
 }
 
 ::selection {
