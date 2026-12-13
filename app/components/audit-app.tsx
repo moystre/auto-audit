@@ -230,17 +230,19 @@ export default function AuditApp() {
           </h1>
 
           <p className="mt-6 max-w-[560px] text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:text-[20px] min-[1200px]:text-[22px]">
-            An AI-powered first pass at your site&apos;s UX and
-            conversion potential. Not a full audit, but a useful
-            starting point.
+            A first look at your website&apos;s UX and conversion
+            potential, presenting 5 concrete issues that may cost you
+            enquiries. Each comes with a suggested fix, ranked by impact.
+            No cost and no commitment. AI-powered. Your answers are not
+            stored.
           </p>
 
           <div className="mt-12">
             <p className={`${MONO} text-muted`}>How it works</p>
             <ol className={`mt-4 space-y-2 ${MONO} text-foreground`}>
-              <li>1. Tell it about your site and goals</li>
-              <li>2. It reads your page and finds 5 issues</li>
-              <li>3. Review with a designer if you want to go deeper</li>
+              <li>1. Name your site, audience and goals</li>
+              <li>2. The agent reads your page and finds 5 issues relevant to your context</li>
+              <li>3. See the issues on the priority map and download the results as a PDF</li>
             </ol>
           </div>
         </div>
