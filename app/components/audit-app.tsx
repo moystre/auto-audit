@@ -96,6 +96,14 @@ function getErrorCopy(code: string): { title: string; body: string } {
   return ERROR_COPY[code as ErrorCode] ?? ERROR_COPY.MODEL_ERROR;
 }
 
+function domainOf(url: string): string {
+  try {
+    return new URL(url.startsWith("http") ? url : `https://${url}`).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 function cleanTitle(title: string): string {
   return title
     .replace(/^needs a human check:\s*/i, "")
@@ -214,6 +222,7 @@ export default function AuditApp() {
   return (
     <main className={`${GRID} flex-1 pb-24`}>
       {/* ── HERO + FORM: title and intro left, form right, same top line ── */}
+      {ui.phase !== "success" && (
       <section className="col-span-full grid grid-cols-1 gap-2 pt-[66px] min-[810px]:grid-cols-4 min-[810px]:pt-[98px] min-[1200px]:pt-[162px]">
         <div className={HALF}>
           <h1 className="text-[48px] font-medium leading-none tracking-normal text-foreground min-[810px]:text-[72px] min-[1200px]:text-[108px]">
@@ -349,82 +358,32 @@ export default function AuditApp() {
               </div>
             )}
 
-            {ui.phase === "success" && (
-              <div className="animate-fade-in">
-                <p className={`${MONO} mb-3 text-muted`}>Summary</p>
-                <p className="text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:text-[20px] min-[1200px]:text-[22px]">
-                  {ui.data.summary}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setUi({ phase: "idle" })}
-                  className={`${MONO_UPPER} mt-6 underline underline-offset-2 transition-colors hover:text-muted focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-foreground`}
-                >
-                  Run another audit
-                </button>
-              </div>
-            )}
           </div>
         </section>
+      )}
 
-      {/* ── RESULTS ── */}
+      {/* ── RESULTS: domain + numbered findings scroll left, summary + map fixed right ── */}
       {ui.phase === "success" && (
-        <section className={`col-span-full grid grid-cols-1 gap-2 min-[810px]:grid-cols-4 ${SECTION_PAD}`}>
-          {/* Priority map - sticky below the fixed header on >= 1024px */}
-          <div className="col-span-full min-[810px]:col-span-2 lg:col-span-2">
-            <div className="self-start lg:sticky lg:top-16">
-              <p
-                id="priority-heading"
-                className={`${MONO} mb-3 text-muted`}
-              >
-                Priority map
-              </p>
+        <section className="col-span-full grid grid-cols-1 gap-2 pt-[66px] min-[810px]:grid-cols-4 min-[810px]:pt-[98px] min-[1200px]:pt-[162px]">
+          {/* Left: domain title + findings (scroll) */}
+          <div className={`${HALF} order-2 min-[810px]:order-1`}>
+            <p className={`${MONO} mb-3 text-muted`}>Auto-Audit results</p>
+            <h1 className="break-words text-[48px] font-medium leading-none tracking-normal text-foreground min-[810px]:text-[72px] min-[1200px]:text-[108px]">
+              {domainOf(ui.data.url || form.websiteUrl)}
+            </h1>
 
-              <PriorityMap
-                findings={ui.data.findings}
-                selectedIndex={selectedIndex}
-                onSelect={handleFindingSelect}
-              />
-            </div>
-          </div>
-
-          {/* Summary + findings + handover */}
-          <div className="col-span-full min-[810px]:col-span-2 lg:col-span-2">
-            {/* Vague input notice */}
             {ui.data.inputQuality === "vague" && (
-              <div className="mb-10 border border-edge px-4 py-4">
-                <p className="text-sm text-foreground">
-                  These findings are based on limited context.
-                  Adding your target audience and business goals
-                  will make them sharper.
+              <div className="mt-12 border border-edge p-4">
+                <p className={`${MONO} text-foreground`}>
+                  These findings are based on limited context. Adding your
+                  target audience and business goals will make them sharper.
                 </p>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setUi({ phase: "idle" })
-                  }
-                  className={`${MONO_UPPER} mt-3 underline underline-offset-2 transition-colors hover:text-muted focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-foreground`}
-                >
-                  Edit and re-run
-                </button>
               </div>
             )}
 
-            {/* Findings */}
-            <p
-              id="findings-heading"
-              className={`${MONO} mb-3 text-muted`}
-            >
-              Findings
-            </p>
-
-            <ul
-              className="divide-y divide-edge"
-              role="list"
-            >
+            <ol className="mt-16 border-b border-edge" role="list" aria-label="Findings">
               {ui.data.findings.map((finding, i) => (
-                <li key={i}>
+                <li key={i} className="border-t border-edge py-2">
                   <FindingCard
                     finding={finding}
                     index={i + 1}
@@ -432,22 +391,44 @@ export default function AuditApp() {
                   />
                 </li>
               ))}
-            </ul>
+            </ol>
+          </div>
 
-            {/* Human handover */}
-            <div className="border-t border-edge pt-8 text-center">
-              <p className="mb-4 text-sm text-muted">
-                Want a full review? A designer can go deeper.
+          {/* Right: summary + priority map + actions (fixed while the list scrolls) */}
+          <div className={`${HALF} order-1 min-[810px]:order-2`}>
+            <div className="lg:sticky lg:top-16">
+              <p className={`${MONO} mb-3 text-muted`}>Summary</p>
+              <p className="text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:text-[20px] min-[1200px]:text-[22px]">
+                {ui.data.summary}
               </p>
 
-              <a
-                href="https://calendly.com/micstudio/30min"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={BUTTON_CLASS.replace("w-full", "w-auto")}
-              >
-                Review with a designer
-              </a>
+              <p className={`${MONO} mb-3 mt-12 text-muted`}>Priority map</p>
+              <PriorityMap
+                findings={ui.data.findings}
+                selectedIndex={selectedIndex}
+                onSelect={handleFindingSelect}
+              />
+
+              <div className="mt-12 flex flex-wrap items-center gap-4">
+                <a
+                  href="https://calendly.com/micstudio/30min"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={BUTTON_CLASS.replace("w-full", "w-auto")}
+                >
+                  Review with a designer
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedIndex(null);
+                    setUi({ phase: "idle" });
+                  }}
+                  className={`${MONO_UPPER} underline underline-offset-2 transition-colors hover:text-muted focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-foreground`}
+                >
+                  Run another audit
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -503,7 +484,7 @@ function Field({
   );
 }
 
-// Finding card
+// Finding card: MicStudio type (Geist 500 title, Azeret Mono body), framed when selected on the map
 
 function FindingCard({
   finding,
@@ -523,78 +504,52 @@ function FindingCard({
       tabIndex={-1}
       aria-label={`Finding ${index}: ${title}`}
       aria-current={selected ? "true" : undefined}
-      className={`py-6 transition-colors ${
-        selected
-          ? "border-l-2 border-accent pl-4"
-          : "border-l-2 border-transparent"
+      className={`border p-4 transition-colors min-[1200px]:p-6 ${
+        selected ? "border-foreground" : "border-transparent"
       }`}
     >
-      {/* Badges */}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span
-          className={`inline-flex items-center px-2 py-0.5 ${sev.cls}`}
-        >
-          {sev.label}
+      <div className="grid grid-cols-[2.5rem_1fr] gap-x-2 min-[1200px]:grid-cols-[3.5rem_1fr]">
+        {/* Number, matches the priority map */}
+        <span className="text-[20px] font-medium leading-[1.25] text-muted min-[1200px]:text-[22px]" aria-hidden="true">
+          {index}
         </span>
 
-        <span
-          className={`inline-flex items-center gap-2 px-2 py-0.5 font-mono text-xs uppercase tracking-[0.02em] ${CONFIDENCE_CLS[finding.confidence]}`}
-        >
-          {CONFIDENCE_LABEL[finding.confidence]}
-          <ConfidencePixels level={finding.confidence} />
-        </span>
-      </div>
+        <div>
+          <h3 className="text-[20px] font-medium leading-[1.25] text-foreground min-[1200px]:text-[22px]">
+            {title}
+          </h3>
 
-      {/* Title */}
-      <h3 className="mb-1 text-sm font-semibold leading-snug text-foreground">
-        {title}
-      </h3>
+          {/* Badges */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className={`inline-flex items-center px-2 py-1 ${MONO} border ${sev.cls.replace(/font-mono text-xs uppercase tracking-\[0\.02em\]/, "")}`}>
+              {sev.label}
+            </span>
+            <span className={`inline-flex items-center gap-2 px-2 py-1 ${MONO} ${CONFIDENCE_CLS[finding.confidence]}`}>
+              {CONFIDENCE_LABEL[finding.confidence]}
+              <ConfidencePixels level={finding.confidence} />
+            </span>
+          </div>
 
-      <p className="mb-3 text-xs text-muted">
-        {finding.confidenceReason}
-      </p>
+          {finding.confidenceReason && (
+            <p className={`${MONO} mt-2 text-muted`}>{finding.confidenceReason}</p>
+          )}
 
-      {/* Suggested fix */}
-      <div className="mb-4">
-        <p className="mb-1 font-mono text-xs uppercase tracking-[0.02em] text-muted">
-          Suggested fix
-        </p>
+          <p className={`${MONO} mt-6 text-muted`}>Suggested fix</p>
+          <p className={`${MONO} mt-1 text-foreground`}>{finding.suggestedFix}</p>
 
-        <p className="text-sm leading-relaxed text-foreground">
-          {finding.suggestedFix}
-        </p>
-      </div>
+          <details className="group mt-6">
+            <summary className={`${MONO} flex cursor-pointer select-none list-none items-center gap-1.5 text-muted transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-1 focus-visible:outline-foreground focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden`}>
+              <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">&rarr;</span>
+              Why this matters
+            </summary>
 
-      {/* Why this matters */}
-      <details className="group">
-        <summary className="flex cursor-pointer select-none list-none items-center gap-1.5 font-mono text-xs uppercase tracking-[0.02em] text-muted transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-          <svg
-            className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90 motion-reduce:transition-none"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              fillRule="evenodd"
-              d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
-              clipRule="evenodd"
-            />
-          </svg>
-
-          Why this matters
-        </summary>
-
-        <div className="detail-content mt-3 space-y-3 pl-5">
-          <p className="text-sm leading-relaxed text-foreground">
-            {finding.why}
-          </p>
-
-          <p className="border-l-2 border-edge pl-3 text-sm italic leading-relaxed text-muted">
-            {finding.evidence}
-          </p>
+            <div className="detail-content mt-3 space-y-3 pl-5">
+              <p className={`${MONO} text-foreground`}>{finding.why}</p>
+              <p className={`${MONO} border-l border-edge pl-3 text-muted`}>{finding.evidence}</p>
+            </div>
+          </details>
         </div>
-      </details>
+      </div>
     </article>
   );
 }
