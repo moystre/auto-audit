@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useState,
   useRef,
   type FormEvent,
@@ -116,7 +117,7 @@ const GRID =
 const HALF = "col-span-full min-[810px]:col-span-2";
 
 const BUTTON_CLASS =
-  "inline-flex w-full items-center justify-center border border-foreground bg-transparent px-5 py-3 font-mono text-xs font-light uppercase leading-[1.4] text-foreground transition-colors hover:bg-foreground hover:text-accent-fg focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+  "inline-flex w-full items-center justify-center border border-foreground bg-transparent px-5 py-3 font-mono text-xs font-light uppercase leading-[1.4] text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-foreground";
 
 const INPUT_LABEL_CLASS = `${MONO} mb-2 block text-foreground`;
 
@@ -187,28 +188,45 @@ export default function AuditApp() {
   const showForm =
     ui.phase === "idle" || ui.phase === "error";
 
+  // Desktop: no page scroll while the form or loader shows; scrolling
+  // comes back when results appear (they are taller than the screen).
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 760px)");
+    const apply = () => {
+      const locked = ui.phase !== "success" && mq.matches;
+      document.documentElement.classList.toggle("lock-scroll", locked);
+      const lenis = (window as unknown as { __lenis?: { stop: () => void; start: () => void } }).__lenis;
+      if (locked) {
+        window.scrollTo(0, 0);
+        lenis?.stop();
+      } else {
+        lenis?.start();
+      }
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => {
+      mq.removeEventListener("change", apply);
+      document.documentElement.classList.remove("lock-scroll");
+    };
+  }, [ui.phase]);
+
   return (
-    <main className={`${GRID} flex-1 pb-16`}>
-      {/* ── HERO ── */}
-      <section
-        className={`col-span-full grid grid-cols-1 gap-2 pt-[66px] min-[810px]:grid-cols-4 min-[810px]:pt-[98px] min-[1200px]:pt-[162px]`}
-      >
-        <h1 className="col-span-full text-[48px] font-medium leading-none tracking-normal text-foreground min-[810px]:col-span-2 min-[810px]:text-[72px] min-[1200px]:text-[108px]">
-          Auto-Audit
-        </h1>
+    <main className={`${GRID} flex-1 pb-24`}>
+      {/* ── HERO + FORM: title and intro left, form right, same top line ── */}
+      <section className="col-span-full grid grid-cols-1 gap-2 pt-[66px] min-[810px]:grid-cols-4 min-[810px]:pt-[98px] min-[1200px]:pt-[162px]">
+        <div className={HALF}>
+          <h1 className="text-[48px] font-medium leading-none tracking-normal text-foreground min-[810px]:text-[72px] min-[1200px]:text-[108px]">
+            Auto-Audit
+          </h1>
 
-        <p className="col-span-full text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:col-span-2 min-[810px]:text-[20px] min-[1200px]:text-[22px]">
-          An AI-powered first pass at your site&apos;s UX and
-          conversion potential. Not a full audit, but a useful
-          starting point.
-        </p>
-      </section>
+          <p className="mt-6 max-w-[560px] text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:text-[20px] min-[1200px]:text-[22px]">
+            An AI-powered first pass at your site&apos;s UX and
+            conversion potential. Not a full audit, but a useful
+            starting point.
+          </p>
 
-      {/* ── FORM / LOADING ── */}
-      {(showForm || ui.phase === "loading") && (
-        <section className={`col-span-full grid grid-cols-1 gap-2 min-[810px]:grid-cols-4 ${SECTION_PAD}`}>
-          {/* How it works */}
-          <div className={HALF}>
+          <div className="mt-12">
             <p className={`${MONO} text-muted`}>How it works</p>
             <ol className={`mt-4 space-y-2 ${MONO} text-foreground`}>
               <li>1. Tell it about your site and goals</li>
@@ -216,9 +234,9 @@ export default function AuditApp() {
               <li>3. Review with a designer if you want to go deeper</li>
             </ol>
           </div>
+        </div>
 
-          {/* Error banner + form / loader */}
-          <div className={HALF}>
+        <div className={`${HALF} mt-12 min-[810px]:mt-0`}>
             {ui.phase === "error" && (
               <div
                 role="alert"
@@ -330,9 +348,24 @@ export default function AuditApp() {
                 <PixelLoader />
               </div>
             )}
+
+            {ui.phase === "success" && (
+              <div className="animate-fade-in">
+                <p className={`${MONO} mb-3 text-muted`}>Summary</p>
+                <p className="text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:text-[20px] min-[1200px]:text-[22px]">
+                  {ui.data.summary}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setUi({ phase: "idle" })}
+                  className={`${MONO_UPPER} mt-6 underline underline-offset-2 transition-colors hover:text-muted focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-foreground`}
+                >
+                  Run another audit
+                </button>
+              </div>
+            )}
           </div>
         </section>
-      )}
 
       {/* ── RESULTS ── */}
       {ui.phase === "success" && (
@@ -378,15 +411,10 @@ export default function AuditApp() {
               </div>
             )}
 
-            {/* Summary */}
-            <p className="text-[18px] font-medium leading-[1.25] text-foreground min-[810px]:text-[20px] min-[1200px]:text-[22px]">
-              {ui.data.summary}
-            </p>
-
             {/* Findings */}
             <p
               id="findings-heading"
-              className={`${MONO} mb-3 mt-10 text-muted`}
+              className={`${MONO} mb-3 text-muted`}
             >
               Findings
             </p>

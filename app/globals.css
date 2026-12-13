@@ -99,3 +99,12 @@ main {
   background: var(--foreground);
   color: var(--background);
 }
+
+/* Desktop: no page scroll while the form shows (toggled in audit-app.tsx) */
+@media (min-width: 1024px) and (min-height: 760px) {
+  html.lock-scroll,
+  html.lock-scroll body {
+    overflow: hidden;
+    height: 100%;
+  }
+}
