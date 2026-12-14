@@ -93,7 +93,8 @@ export function PriorityMap({ findings, selectedIndex = null, onSelect }: Priori
 
   return (
     <div className="flex h-full w-full flex-col text-foreground">
-      <div className="mb-2 flex justify-end">
+      <div className="mb-2 flex justify-between">
+        <span className={`${LABEL_CLASS} text-muted`}>Priority map</span>
         <span className={`${LABEL_CLASS} text-accent`}>Fix first</span>
       </div>
 
